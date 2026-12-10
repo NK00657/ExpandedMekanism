@@ -1,4 +1,10 @@
-#Expanded-Mekanism
+# Expanded-Mekanism
+## Description
+This is an unofficial addon for the Mekanism mod in Minecraft, designed to enhance and expand the gameplay experience by introducing new features, items, and mechanics.
+
+
+
+
 ## License
 This project is licensed under the [MIT License](LICENSE).
 

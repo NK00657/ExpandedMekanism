@@ -102,24 +102,19 @@ class ModLanguageProvider(
         }
 
         // 5. ガスの翻訳生成
-        ModGases::class.java.declaredFields.forEach { field ->
-            field.isAccessible = true
-            // staticフィールドからインスタンスを取得し、GasRegistryObject型であれば処理を進める
-            val gasRO = field.get(null) as? GasRegistryObject<*> ?: return@forEach
-            val gas = gasRO.get()
-
-            val path = gas.registryName.path
+        gasAnnotations.forEach { (instance, annotation) ->
+            // フィールドが GasRegistryObject 型であることを確認して取り出す
+            val gasRO = instance as? mekanism.common.registration.impl.GasRegistryObject<*> ?: return@forEach
+            val path = gasRO.internalRegistryName
             val defaultEn = toTitleCase(path)
-            // アノテーション収集マップから該当ガスの @Translation 情報を取得
-            val annotation = gasAnnotations[gasRO]
 
             val gasName = if (isJapanese) {
-                annotation?.ja?.ifEmpty { defaultEn } ?: defaultEn
+                annotation.ja.ifEmpty { defaultEn }
             } else {
-                annotation?.en?.ifEmpty { defaultEn } ?: defaultEn
+                annotation.en.ifEmpty { defaultEn }
             }
-            // Mekanismのガス用翻訳キー（gas.expandedmekanism.xxx）で登録
-            add(gas.translationKey, gasName)
+            // MekanismのGas翻訳キー規則（"gas.<modid>.<path>"）に合わせて登録
+            add("gas.${ExpandedMekanism.MOD_ID}.$path", gasName)
         }
     }
 

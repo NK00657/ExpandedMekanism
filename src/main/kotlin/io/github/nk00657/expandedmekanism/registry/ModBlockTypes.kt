@@ -4,8 +4,10 @@ import io.github.nk00657.expandedmekanism.common.ExpandedLang
 import io.github.nk00657.expandedmekanism.common.tile.machine.DistillationControllerBlockEntity
 import io.github.nk00657.expandedmekanism.common.tile.machine.KeroseneHeaterBlockEntity
 import io.github.nk00657.expandedmekanism.common.tile.machine.OilPumpJackBlockEntity
+import io.github.nk00657.expandedmekanism.common.tile.machine.ThermalCrackerBlockEntity
 import mekanism.api.Upgrade
 import mekanism.api.math.FloatingLong
+import mekanism.api.text.ILangEntry
 import mekanism.common.block.attribute.AttributeStateFacing
 import mekanism.common.block.attribute.Attributes
 import mekanism.common.content.blocktype.BlockType
@@ -62,4 +64,21 @@ object ModBlockTypes {
         .withSupportedUpgrades(EnumSet.of(Upgrade.SPEED, Upgrade.MUFFLING))
         .build() as BlockTypeTile<DistillationControllerBlockEntity>
 
+    @Suppress("UNCHECKED_CAST")
+    val THERMAL_CRACKER: BlockTypeTile<ThermalCrackerBlockEntity> = BlockTileBuilder
+        .createBlock(
+            { ModBlockEntities.THERMAL_CRACKER },
+            ILangEntry { "description.expandedmekanism.thermal_cracker" }
+        )
+        .withGui { ModContainerTypes.THERMAL_CRACKER }
+        .with(
+            Attributes.ACTIVE_LIGHT,
+            AttributeStateFacing(),
+            Attributes.INVENTORY,
+            Attributes.SECURITY,
+            Attributes.REDSTONE,
+            Attributes.COMPARATOR
+        )
+        .withSupportedUpgrades(EnumSet.of(Upgrade.SPEED, Upgrade.MUFFLING))
+        .build() as BlockTypeTile<ThermalCrackerBlockEntity>
 }

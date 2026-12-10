@@ -1,0 +1,17 @@
+{
+  "type": "expandedmekanism:thermal_cracking",
+  "heatConsumption": 50.0,
+  "input": {
+    "amount": 10,
+    "fluid": "expandedmekanism:naphtha"
+  },
+  "leftGasOutput": {
+    "amount": 10,
+    "gas": "expandedmekanism:methane"
+  },
+  "minTemperature": 800.0,
+  "rightGasOutput": {
+    "amount": 10,
+    "gas": "expandedmekanism:ethane"
+  }
+}

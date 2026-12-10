@@ -3,6 +3,7 @@ package io.github.nk00657.expandedmekanism.registry
 import io.github.nk00657.expandedmekanism.ExpandedMekanism
 import io.github.nk00657.expandedmekanism.common.tile.machine.DistillationControllerBlockEntity
 import io.github.nk00657.expandedmekanism.common.tile.machine.OilPumpJackBlockEntity
+import io.github.nk00657.expandedmekanism.common.tile.machine.ThermalCrackerBlockEntity
 import mekanism.common.inventory.container.tile.MekanismTileContainer
 import mekanism.common.registration.impl.ContainerTypeDeferredRegister
 import mekanism.common.registration.impl.ContainerTypeRegistryObject
@@ -18,6 +19,9 @@ object ModContainerTypes {
 
     val DISTILLATION_CONTROLLER: ContainerTypeRegistryObject<MekanismTileContainer<DistillationControllerBlockEntity>> =
         CONTAINER_TYPES.register(ModBlocks.DISTILLATION_CONTROLLER, DistillationControllerBlockEntity::class.java)
+
+    val THERMAL_CRACKER: ContainerTypeRegistryObject<MekanismTileContainer<ThermalCrackerBlockEntity>> =
+        CONTAINER_TYPES.register(ModBlocks.THERMAL_CRACKER, ThermalCrackerBlockEntity::class.java)
 
 
     fun register(bus: IEventBus) {

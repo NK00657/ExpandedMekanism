@@ -4,6 +4,8 @@ import io.github.nk00657.expandedmekanism.ExpandedMekanism
 import io.github.nk00657.expandedmekanism.common.tile.machine.DistillationControllerBlockEntity
 import io.github.nk00657.expandedmekanism.common.tile.machine.KeroseneHeaterBlockEntity
 import io.github.nk00657.expandedmekanism.common.tile.machine.OilPumpJackBlockEntity
+import io.github.nk00657.expandedmekanism.common.tile.machine.ThermalCrackerBlockEntity
+import io.github.nk00657.expandedmekanism.dategen.Translation
 import mekanism.common.block.prefab.BlockBase
 import mekanism.common.block.prefab.BlockTile
 import mekanism.common.content.blocktype.BlockType
@@ -64,6 +66,24 @@ object ModBlocks {
             },
             ::ItemBlockMachine
         )
+
+    @Translation(
+        ja = "熱分解クラッカー",
+        descJa = "ナフサ・軽油・重油を高温で熱分解し、可燃性の炭化水素ガスを生成する機械。",
+        descEn = "Thermally cracks naphtha, light oil, and heavy oil into combustible hydrocarbon gases."
+    )
+    val THERMAL_CRACKER: BlockRegistryObject<BlockTile.BlockTileModel<ThermalCrackerBlockEntity, BlockTypeTile<ThermalCrackerBlockEntity>>, ItemBlockMachine> =
+        BLOCKS.register(
+            "thermal_cracker",
+            {
+                // 5.0f: 破壊時間(硬さ), 16.0f: 爆破耐性
+                BlockTile.BlockTileModel(ModBlockTypes.THERMAL_CRACKER) { props ->
+                    props.strength(5.0f, 16.0f).requiresCorrectToolForDrops()
+                }
+            },
+            ::ItemBlockMachine
+        )
+
 
     fun register(bus: IEventBus) {
         BLOCKS.register(bus)

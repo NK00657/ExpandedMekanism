@@ -22,9 +22,11 @@ class ModBlockStateProvider(
         allowMissingBlockTexture("oil_pumpjack")
         allowMissingBlockTexture("distillation_controller")
         allowMissingBlockTexture("kerosene_heater")
+        allowMissingBlockTexture("thermal_cracker")
 
         simpleBlockWithItem(ModBlocks.WELL_CASING.block, cubeAll(ModBlocks.WELL_CASING.block))
 
+        registerSimpleMachineBlock(ModBlocks.THERMAL_CRACKER.block, "thermal_cracker")
         registerSimpleMachineBlock(ModBlocks.OIL_PUMPJACK.block, "oil_pumpjack")
         registerSimpleMachineBlock(ModBlocks.DISTILLATION_CONTROLLER.block, "distillation_controller")
         simpleBlockWithItem(ModBlocks.KEROSENE_HEATER.block, cubeAll(ModBlocks.KEROSENE_HEATER.block))

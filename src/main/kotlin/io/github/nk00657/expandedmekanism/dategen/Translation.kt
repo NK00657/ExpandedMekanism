@@ -14,7 +14,7 @@ package io.github.nk00657.expandedmekanism.dategen
 @Retention(AnnotationRetention.RUNTIME)
 annotation class Translation(
     val ja: String,
-    val en: String,
+    val en: String = "",
     val descJa: String = "",
     val descEn: String = "",
     val bucketJa: String = ""
