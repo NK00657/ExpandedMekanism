@@ -1,0 +1,35 @@
+{
+  "type": "expandedmekanism:distillation",
+  "fluidOutputs": [
+    {
+      "amount": 1,
+      "fluid": "expandedmekanism:asphalt"
+    },
+    {
+      "amount": 2,
+      "fluid": "expandedmekanism:heavy_oil"
+    },
+    {
+      "amount": 2,
+      "fluid": "expandedmekanism:light_oil"
+    },
+    {
+      "amount": 2,
+      "fluid": "expandedmekanism:kerosene"
+    },
+    {
+      "amount": 2,
+      "fluid": "expandedmekanism:naphtha"
+    },
+    {
+      "amount": 2,
+      "fluid": "expandedmekanism:gasoline"
+    }
+  ],
+  "input": {
+    "amount": 10,
+    "fluid": "expandedmekanism:crude_oil"
+  },
+  "maxTemperature": 700.0,
+  "minTemperature": 600.0
+}

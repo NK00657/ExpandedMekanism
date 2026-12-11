@@ -1,10 +1,12 @@
 package io.github.nk00657.expandedmekanism.common.tile.machine
 
+// ADDED: JSONレシピ読み込み対応のためレシピクラスとModRecipesをインポート
+import io.github.nk00657.expandedmekanism.common.recipe.DistillationRecipe
 import io.github.nk00657.expandedmekanism.common.tile.component.HeatMachineDelegate
 import io.github.nk00657.expandedmekanism.common.tile.component.IExpandedHeatMachine
 import io.github.nk00657.expandedmekanism.registry.ModBlocks
-import io.github.nk00657.expandedmekanism.registry.ModFluids
-import io.github.nk00657.expandedmekanism.registry.ModItems
+// MODIFIED: ハードコードされた流体・アイテム直接参照を廃止し、ModRecipes経由のレシピ参照へ移行
+import io.github.nk00657.expandedmekanism.registry.ModRecipes
 import mekanism.api.*
 import mekanism.common.capabilities.fluid.BasicFluidTank
 import mekanism.common.capabilities.heat.BasicHeatCapacitor
@@ -120,9 +122,14 @@ class DistillationControllerBlockEntity(
         val inputCapacity = 20_000
         val outputCapacity = 20_000
 
+        // MODIFIED: 受け入れ可能な流体をハードコードせず、登録済み蒸留レシピの入力条件から判定する
         inputTank = BasicFluidTank.input(
             inputCapacity,
-            { stack -> stack.fluid == ModFluids.CRUDE_OIL.stillFluid },
+            { stack ->
+                // ワールドロード直後はlevelがnullになり得るため、その場合はNBT復元を妨げないよう許可する
+                val currentLevel = level ?: return@input true
+                hasMatchingRecipe(currentLevel, stack)
+            },
             listener
         )
         asphaltTank = BasicFluidTank.output(outputCapacity, listener)
@@ -174,64 +181,92 @@ class DistillationControllerBlockEntity(
         ejectFluidsPerLevel(currentLevel)
     }
 
+    // MODIFIED: ハードコードされていた分留・コークス生成ロジックをRecipeManagerのJSONレシピ駆動へ変更
     private fun processDistillation() {
-
-        val crudeConsumption = 10 * speedMultiplier
-
-        val asphaltOut = 1 * speedMultiplier
-        val standardOut = 2 * speedMultiplier
-
-
-        if (inputTank.fluidAmount < crudeConsumption) {
+        val currentLevel = level ?: return
+        val fluidStack = inputTank.fluid
+        if (fluidStack.isEmpty) {
             active = false
             return
         }
 
-        // 700.0: 石油コークスが生成される高温しきい値(K)
-        val cokeTempThreshold = 700.0
-        // 600.0: 通常の分留が行われる温度しきい値(K)
-        val normalTempThreshold = 600.0
+        // 現在の入力流体と温度帯に一致するレシピを検索（高温しきい値側を優先）
+        val recipe = findRecipe(currentLevel, fluidStack, heatCapacitor.temperature)
+        if (recipe == null) {
+            active = false
+            return
+        }
 
-        if (heatCapacitor.temperature >= cokeTempThreshold) {
-            // 石油コークス用の処理（700K以上）
-            // 1: 1回の処理で生成される石油コークスの個数
-            val byproductCount = 1
-            val item = ModItems.PETROLEUM_COKE?.get() ?: return
-            val resultStack = ItemStack(item, byproductCount)
+        val baseInputAmount = recipe.input.getNeededAmount(fluidStack).toInt()
+        val inputNeeded = baseInputAmount * speedMultiplier
+        if (baseInputAmount <= 0 || inputTank.fluidAmount < inputNeeded) {
+            active = false
+            return
+        }
 
-            val remainder = outputSlot.insertItem(resultStack, Action.SIMULATE, AutomationType.INTERNAL)
-            if (remainder.isEmpty) {
-                inputTank.extract(crudeConsumption, Action.EXECUTE, AutomationType.INTERNAL)
-                outputSlot.insertItem(resultStack, Action.EXECUTE, AutomationType.INTERNAL)
-                active = true
-            } else {
-                active = false
-            }
-        } else if (heatCapacitor.temperature >= normalTempThreshold) {
-            // 通常の6種分留処理（600K以上 700K未満）
-            val hasSpace = asphaltTank.needed >= asphaltOut &&
-                    heavyOilTank.needed >= standardOut &&
-                    lightOilTank.needed >= standardOut &&
-                    keroseneTank.needed >= standardOut &&
-                    naphthaTank.needed >= standardOut &&
-                    gasolineTank.needed >= standardOut
-            if (!hasSpace) {
+        // 各段への出力流体スタックを組み立て、全タンクに空きがあるか事前シミュレーションする
+        val scaledFluidOutputs = mutableListOf<Pair<BasicFluidTank, FluidStack>>()
+        for ((index, fluidOutput) in recipe.fluidOutputs.withIndex()) {
+            if (fluidOutput.isEmpty) continue
+            if (index >= outputTanksByLevel.size) {
                 active = false
                 return
             }
-            inputTank.extract(crudeConsumption, Action.EXECUTE, AutomationType.INTERNAL)
-
-            asphaltTank.insert(FluidStack(ModFluids.ASPHALT.stillFluid, asphaltOut), Action.EXECUTE, AutomationType.INTERNAL)
-            heavyOilTank.insert(FluidStack(ModFluids.HEAVY_OIL.stillFluid, standardOut), Action.EXECUTE, AutomationType.INTERNAL)
-            lightOilTank.insert(FluidStack(ModFluids.LIGHT_OIL.stillFluid, standardOut), Action.EXECUTE, AutomationType.INTERNAL)
-            keroseneTank.insert(FluidStack(ModFluids.KEROSENE.stillFluid, standardOut), Action.EXECUTE, AutomationType.INTERNAL)
-            naphthaTank.insert(FluidStack(ModFluids.NAPHTHA.stillFluid, standardOut), Action.EXECUTE, AutomationType.INTERNAL)
-            gasolineTank.insert(FluidStack(ModFluids.GASOLINE.stillFluid, standardOut), Action.EXECUTE, AutomationType.INTERNAL)
-
-            active = true
-        } else {
-            active = false
+            val targetTank = outputTanksByLevel[index]
+            val scaledFluid = FluidStack(fluidOutput, fluidOutput.amount * speedMultiplier)
+            val remainder = targetTank.insert(scaledFluid, Action.SIMULATE, AutomationType.INTERNAL)
+            if (!remainder.isEmpty) {
+                active = false
+                return
+            }
+            scaledFluidOutputs.add(targetTank to scaledFluid)
         }
+
+        // アイテム出力がある場合は、出力スロットへ全量挿入できるか事前シミュレーションする
+        val scaledItemOutput = if (!recipe.itemOutput.isEmpty) {
+            val resultStack = recipe.itemOutput.copy().apply {
+                count = recipe.itemOutput.count * speedMultiplier
+            }
+            val remainder = outputSlot.insertItem(resultStack, Action.SIMULATE, AutomationType.INTERNAL)
+            if (!remainder.isEmpty) {
+                active = false
+                return
+            }
+            resultStack
+        } else {
+            ItemStack.EMPTY
+        }
+
+        // 入力の消費と全出力の生成を実行
+        inputTank.extract(inputNeeded, Action.EXECUTE, AutomationType.INTERNAL)
+        if (recipe.heatConsumption != 0.0) {
+            heatCapacitor.handleHeat(-recipe.heatConsumption * speedMultiplier)
+        }
+        for ((targetTank, scaledFluid) in scaledFluidOutputs) {
+            targetTank.insert(scaledFluid, Action.EXECUTE, AutomationType.INTERNAL)
+        }
+        if (!scaledItemOutput.isEmpty) {
+            outputSlot.insertItem(scaledItemOutput, Action.EXECUTE, AutomationType.INTERNAL)
+        }
+
+        active = true
+    }
+
+    // ADDED: 温度に関係なく、入力タンクへ搬入可能な流体（いずれかの蒸留レシピに一致する流体）かを判定する
+    private fun hasMatchingRecipe(level: Level, fluidStack: FluidStack): Boolean {
+        if (fluidStack.isEmpty) return false
+        return level.recipeManager
+            .getAllRecipesFor(ModRecipes.DISTILLATION_TYPE.get())
+            .any { recipe -> recipe.matchesFluidType(fluidStack) }
+    }
+
+    // ADDED: 現在の入力流体と温度条件に一致するレシピを取得する（境界が重なる場合はより高いminTemperatureを優先）
+    private fun findRecipe(level: Level, fluidStack: FluidStack, temperature: Double): DistillationRecipe? {
+        if (fluidStack.isEmpty) return null
+        return level.recipeManager
+            .getAllRecipesFor(ModRecipes.DISTILLATION_TYPE.get())
+            .filter { recipe -> recipe.matchesFluidType(fluidStack) && recipe.matchesTemperature(temperature) }
+            .maxByOrNull { recipe -> recipe.minTemperature }
     }
 
     private fun checkTowerStructure(level: Level): Boolean {

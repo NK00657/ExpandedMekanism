@@ -1,4 +1,6 @@
-// 1.20.1	2026-12-10T18:00:01.0499563	Recipes
+// 1.20.1	2026-12-11T17:41:39.7845777	Recipes
+bdcc1ab9dfb3d9ed97db89cda55308394d3fdc87 data/expandedmekanism/recipes/distillation/crude_oil.json
+a871ced3290b6663731e47e77c7fad1ec3ebcc17 data/expandedmekanism/recipes/distillation/crude_oil_coke.json
 82ca41f1de14d737c37b0acb8a8b405ed0b5603d data/expandedmekanism/recipes/rotary/gasoline.json
 7abf6e043de091b8dd387e8542729495dba029a4 data/expandedmekanism/recipes/thermal_cracking/heavy_oil.json
 77dddca0fdee7a8d3b9ef06779144d0cc1a184c6 data/expandedmekanism/recipes/thermal_cracking/light_oil.json
