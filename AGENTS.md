@@ -45,6 +45,10 @@
 - **DataGen駆動：**
     - レシピ・言語ファイル（翻訳キー）・タグ・ルートテーブル等はハードコードせず、DataGenプロバイダ経由で生成・管理すること。
     - 既存の蒸留塔（Distillation Tower）や登録クラスの実装パターンに倣い、`DeferredRegister` の登録順とDataGenの参照整合性を保つこと。
+- **Project固有ルール:**
+    - 新規機械は必ず `BlockTypeTile（BlockTileBuilder）＋ BlockTileModel ＋ ItemBlockMachine` を使用し、自作Blockクラスは作らない。
+    - 熱を扱う機械は必ず `IExpandedHeatMachine by HeatMachineDelegate()` を委譲し、`HeatMachineDelegate.createSingleCapacitorHolder` を使う。
+    - ブロック・アイテム・流体・ガスを追加する際は手動で `lang/*.json` を編集せず、必ず `@Translation` アノテーションを付与すること。
 
 ---
 
