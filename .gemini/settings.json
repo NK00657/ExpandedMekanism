@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "mod-api-ref": {
+      "url": "http://192.168.3.200:8080/mcp"
+    }
+  }
+}
