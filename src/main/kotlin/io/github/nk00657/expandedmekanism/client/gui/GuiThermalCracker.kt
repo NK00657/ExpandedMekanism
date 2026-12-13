@@ -15,7 +15,7 @@ import mekanism.common.util.UnitDisplayUtils.TemperatureUnit
 import net.minecraft.client.gui.GuiGraphics
 import net.minecraft.network.chat.Component
 import net.minecraft.world.entity.player.Inventory
-import java.util.function.BooleanSupplier
+// MODIFIED: 不要になったBooleanSupplierのインポートを削除
 
 class GuiThermalCracker(
     container: MekanismTileContainer<ThermalCrackerBlockEntity>,
@@ -53,9 +53,11 @@ class GuiThermalCracker(
                 )
             }
         )
+        // MODIFIED: BooleanSupplierをIBooleanProgressInfoHandlerへ不正キャストしてClassCastExceptionになる不具合を修正し、IBooleanProgressInfoHandlerを直接生成する
+        // 57, 60: 処理進行矢印のGUI座標 (px)
         addRenderableWidget(
             GuiProgress(
-                BooleanSupplier { tile.active } as IProgressInfoHandler.IBooleanProgressInfoHandler?,
+                IProgressInfoHandler.IBooleanProgressInfoHandler { tile.active },
                 ProgressType.RIGHT,
                 this,
                 57,

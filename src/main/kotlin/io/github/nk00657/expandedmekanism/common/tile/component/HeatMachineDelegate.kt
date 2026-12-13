@@ -67,11 +67,13 @@ class HeatMachineDelegate : IExpandedHeatMachine, ITileComponent{
             onCreated: (BasicHeatCapacitor) -> Unit
         ): IHeatCapacitorHolder{
             val builder = HeatCapacitorHelper.forSide(directionSupplier)
+            // MODIFIED: ambientTemperatureがnullの場合にKotlinラムダからDoubleSupplierへの不正キャストでClassCastExceptionになる不具合を修正
+            val ambientSupplier: DoubleSupplier = ambientTemperature ?: DoubleSupplier { HeatAPI.AMBIENT_TEMP }
             val capacitor = BasicHeatCapacitor.create(
                 heatCapacity,
                 inverseConduction,
                 inverseInsulation,
-                (ambientTemperature ?: { HeatAPI.AMBIENT_TEMP}) as DoubleSupplier?,
+                ambientSupplier,
                 listener
             )
             onCreated(capacitor)
