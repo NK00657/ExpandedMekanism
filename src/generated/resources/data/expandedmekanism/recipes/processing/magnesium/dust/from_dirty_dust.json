@@ -1,0 +1,11 @@
+{
+  "type": "mekanism:enriching",
+  "input": {
+    "ingredient": {
+      "tag": "mekanism:dirty_dusts/magnesium"
+    }
+  },
+  "output": {
+    "item": "expandedmekanism:magnesium_dust"
+  }
+}

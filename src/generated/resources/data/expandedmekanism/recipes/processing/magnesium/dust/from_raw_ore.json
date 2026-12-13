@@ -1,0 +1,13 @@
+{
+  "type": "mekanism:enriching",
+  "input": {
+    "amount": 3,
+    "ingredient": {
+      "tag": "forge:raw_materials/magnesium"
+    }
+  },
+  "output": {
+    "count": 4,
+    "item": "expandedmekanism:magnesium_dust"
+  }
+}

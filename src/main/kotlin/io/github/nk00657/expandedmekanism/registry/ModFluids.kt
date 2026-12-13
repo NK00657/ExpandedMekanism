@@ -111,6 +111,24 @@ object ModFluids {
         }
     )
 
+    // ADDED: チタン精錬（クロール法）で使用する四塩化チタン流体（淡黄色）を登録
+    @Translation(ja = "四塩化チタン", en = "Titanium Tetrachloride")
+    val TITANIUM_TETRACHLORIDE = FLUIDS.register(
+        "titanium_tetrachloride",
+        { properties ->
+            properties
+                // 1730: 四塩化チタン(TiCl4)の実測密度約1.73g/cm3に対応、1000: 水と同等の標準粘度
+                .density(1730)
+                .viscosity(1000)
+                .sound(SoundActions.BUCKET_FILL, SoundEvents.BUCKET_FILL)
+                .sound(SoundActions.BUCKET_EMPTY, SoundEvents.BUCKET_EMPTY)
+        },
+        { renderProperties ->
+            // 0xFFF5E6A0: 四塩化チタンの淡黄色（ARGB形式）
+            renderProperties.tint(0xFFF5E6A0.toInt())
+        }
+    )
+
     fun register(bus: IEventBus) {
         FLUIDS.register(bus)
     }

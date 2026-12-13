@@ -1,0 +1,11 @@
+{
+  "type": "mekanism:enriching",
+  "input": {
+    "ingredient": {
+      "tag": "mekanism:dirty_dusts/neodymium"
+    }
+  },
+  "output": {
+    "item": "expandedmekanism:neodymium_dust"
+  }
+}

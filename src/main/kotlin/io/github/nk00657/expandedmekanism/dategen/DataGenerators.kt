@@ -26,7 +26,24 @@ object DataGenerators {
 
         val includeServer = event.includeServer()
         generator.addProvider(includeServer, ModRecipeProvider(packOutput))
-        generator.addProvider(includeServer, ModBlockTagProvider(packOutput, lookupProvider, existingFileHelper))
+        // MODIFIED: ブロックタグのLookupをItemTagProviderへ渡すため変数へ保持
+        val blockTagProvider = generator.addProvider(
+            includeServer,
+            ModBlockTagProvider(packOutput, lookupProvider, existingFileHelper)
+        )
+        // ADDED: 新鉱石5種用アイテムタグ・スラリータグ・ワールド生成プロバイダを登録
+        generator.addProvider(
+            includeServer,
+            ModItemTagProvider(packOutput, lookupProvider, blockTagProvider.contentsGetter(), existingFileHelper)
+        )
+        generator.addProvider(
+            includeServer,
+            ModSlurryTagProvider(packOutput, lookupProvider, existingFileHelper)
+        )
+        generator.addProvider(
+            includeServer,
+            ModWorldGenProvider(packOutput, lookupProvider)
+        )
         // ADDED: ブロック用ルートテーブルDataGenプロバイダを登録
         generator.addProvider(
             includeServer,

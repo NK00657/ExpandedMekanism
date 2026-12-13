@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_magnesium_nugget": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "expandedmekanism:magnesium_nugget"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "expandedmekanism:crafting/magnesium_ingot_from_nuggets"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_magnesium_nugget",
+      "has_the_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "expandedmekanism:crafting/magnesium_ingot_from_nuggets"
+    ]
+  },
+  "sends_telemetry_event": false
+}

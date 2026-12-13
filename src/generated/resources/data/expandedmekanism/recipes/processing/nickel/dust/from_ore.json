@@ -1,0 +1,12 @@
+{
+  "type": "mekanism:enriching",
+  "input": {
+    "ingredient": {
+      "tag": "forge:ores/nickel"
+    }
+  },
+  "output": {
+    "count": 2,
+    "item": "expandedmekanism:nickel_dust"
+  }
+}

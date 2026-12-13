@@ -1,0 +1,12 @@
+{
+  "type": "mekanism:enriching",
+  "input": {
+    "ingredient": {
+      "tag": "forge:ores/titanium"
+    }
+  },
+  "output": {
+    "count": 2,
+    "item": "expandedmekanism:titanium_dust"
+  }
+}

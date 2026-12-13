@@ -10,6 +10,8 @@ import io.github.nk00657.expandedmekanism.registry.ModFluids
 import io.github.nk00657.expandedmekanism.registry.ModGases
 import io.github.nk00657.expandedmekanism.registry.ModItems
 import io.github.nk00657.expandedmekanism.registry.ModRecipes
+// ADDED: 鉱石5倍化用スラリー登録のためModSlurriesをインポート
+import io.github.nk00657.expandedmekanism.registry.ModSlurries
 import net.minecraft.resources.ResourceLocation
 import net.minecraftforge.fml.common.Mod
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent
@@ -33,6 +35,8 @@ class ExpandedMekanism {
         ModBlockEntities.register(bus)
         ModFluids.register(bus)
         ModGases.register(bus)
+        // ADDED: 鉱石5倍化ライン用スラリーをイベントバスへ登録
+        ModSlurries.register(bus)
         ModCreativeTabs.register(bus)
         ModContainerTypes.register(bus)
         ModRecipes.register(bus)

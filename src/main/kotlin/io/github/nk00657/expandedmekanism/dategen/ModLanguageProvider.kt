@@ -3,10 +3,13 @@ package io.github.nk00657.expandedmekanism.dategen
 // ADDED: JEI用翻訳キーをDataGenで出力するためExpandedLangをインポート
 import io.github.nk00657.expandedmekanism.ExpandedMekanism
 import io.github.nk00657.expandedmekanism.common.ExpandedLang
+// ADDED: 鉱石5種・スラリー翻訳の自動生成のためOreResourceとModSlurriesをインポート
+import io.github.nk00657.expandedmekanism.common.resource.OreResource
 import io.github.nk00657.expandedmekanism.registry.ModBlocks
 import io.github.nk00657.expandedmekanism.registry.ModFluids
 import io.github.nk00657.expandedmekanism.registry.ModGases
 import io.github.nk00657.expandedmekanism.registry.ModItems
+import io.github.nk00657.expandedmekanism.registry.ModSlurries
 import net.minecraft.data.PackOutput
 import net.minecraftforge.common.data.LanguageProvider
 import net.minecraftforge.registries.ForgeRegistries
@@ -36,6 +39,9 @@ class ModLanguageProvider(
 
         // 2. ブロックと説明文（Shift + N）の翻訳生成
         ModBlocks.BLOCKS.allBlocks.forEach { blockProvider ->
+            // ADDED: OreResourceで一括登録したブロックは専用メソッド側で翻訳生成するためスキップ
+            if (blockProvider in ModBlocks.ORE_RESOURCE_BLOCKS) return@forEach
+
             val block = blockProvider.block
             val path = ForgeRegistries.BLOCKS.getKey(block)?.path ?: return@forEach
             val defaultEn = toTitleCase(path)
@@ -61,6 +67,9 @@ class ModLanguageProvider(
 
         // 3. 通常アイテム（石油コークス等）の翻訳生成
         ModItems.ITEMS.entries.forEach { itemRO ->
+            // ADDED: OreResourceで一括登録したアイテムは専用メソッド側で翻訳生成するためスキップ
+            if (itemRO in ModItems.ORE_RESOURCE_ITEMS) return@forEach
+
             val item = itemRO.get()
             val defaultEn = toTitleCase(itemRO.id.path)
             val annotation = itemAnnotations[itemRO]
@@ -120,6 +129,46 @@ class ModLanguageProvider(
 
         // ADDED: JEIレシピカテゴリ上で表示するラベルの翻訳生成
         addJeiTranslations()
+
+        // ADDED: 新鉱石5種（ブロック・アイテム・スラリー）の翻訳一括生成
+        addOreTranslations()
+    }
+
+    /**
+     * OreResource に定義された新鉱石5種（ブロック4種・アイテム8種・スラリー2種）の翻訳を一括登録する。
+     */
+    private fun addOreTranslations() {
+        OreResource.entries.forEach { resource ->
+            val ja = resource.jaName
+            val en = resource.enName
+
+            // 1. ブロック4種 + Shift+N説明文
+            addOreBlockTranslation(ModBlocks.ORES.getValue(resource).block, "${ja}鉱石", "$en Ore")
+            addOreBlockTranslation(ModBlocks.DEEPSLATE_ORES.getValue(resource).block, "深層${ja}鉱石", "Deepslate $en Ore")
+            addOreBlockTranslation(ModBlocks.RAW_BLOCKS.getValue(resource).block, "${ja}の原石ブロック", "Block of Raw $en")
+            addOreBlockTranslation(ModBlocks.STORAGE_BLOCKS.getValue(resource).block, "${ja}ブロック", "Block of $en")
+
+            // 2. アイテム8種（Mekanism準拠の日本語・英語表記）
+            add(ModItems.RAW_ORES.getValue(resource).get(), if (isJapanese) "${ja}の原石" else "Raw $en")
+            add(ModItems.INGOTS.getValue(resource).get(), if (isJapanese) "${ja}インゴット" else "$en Ingot")
+            add(ModItems.NUGGETS.getValue(resource).get(), if (isJapanese) "${ja}塊" else "$en Nugget")
+            add(ModItems.DUSTS.getValue(resource).get(), if (isJapanese) "${ja}の粉" else "$en Dust")
+            add(ModItems.DIRTY_DUSTS.getValue(resource).get(), if (isJapanese) "汚れた${ja}の粉" else "Dirty $en Dust")
+            add(ModItems.CLUMPS.getValue(resource).get(), if (isJapanese) "${ja}の凝塊" else "$en Clump")
+            add(ModItems.SHARDS.getValue(resource).get(), if (isJapanese) "${ja}の欠片" else "$en Shard")
+            add(ModItems.CRYSTALS.getValue(resource).get(), if (isJapanese) "${ja}の結晶" else "$en Crystal")
+
+            // 3. スラリー2種（Slurry.getDefaultTranslationKey() の slurry.<modid>.<path> 形式に準拠）
+            val slurryRO = ModSlurries.ORE_SLURRIES.getValue(resource)
+            add(slurryRO.dirtySlurry.translationKey, if (isJapanese) "汚れた${ja}の懸濁液" else "Dirty $en Slurry")
+            add(slurryRO.cleanSlurry.translationKey, if (isJapanese) "純粋な${ja}の懸濁液" else "Clean $en Slurry")
+        }
+    }
+
+    private fun addOreBlockTranslation(block: net.minecraft.world.level.block.Block, jaName: String, enName: String) {
+        val path = ForgeRegistries.BLOCKS.getKey(block)?.path ?: return
+        add(block, if (isJapanese) jaName else enName)
+        add("description.${ExpandedMekanism.MOD_ID}.$path", if (isJapanese) jaName else enName)
     }
 
     /**

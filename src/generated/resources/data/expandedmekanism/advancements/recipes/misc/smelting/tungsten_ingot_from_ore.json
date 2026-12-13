@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "expandedmekanism:smelting/tungsten_ingot_from_ore"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_tungsten_ore": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "expandedmekanism:tungsten_ore"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_tungsten_ore",
+      "has_the_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "expandedmekanism:smelting/tungsten_ingot_from_ore"
+    ]
+  },
+  "sends_telemetry_event": false
+}

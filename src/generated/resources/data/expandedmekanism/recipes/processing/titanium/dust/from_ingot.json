@@ -1,0 +1,11 @@
+{
+  "type": "mekanism:crushing",
+  "input": {
+    "ingredient": {
+      "tag": "forge:ingots/titanium"
+    }
+  },
+  "output": {
+    "item": "expandedmekanism:titanium_dust"
+  }
+}

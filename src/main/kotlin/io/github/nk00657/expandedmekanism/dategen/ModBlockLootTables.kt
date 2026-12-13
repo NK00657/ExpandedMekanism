@@ -1,6 +1,9 @@
 package io.github.nk00657.expandedmekanism.dategen
 
+// ADDED: 鉱石ドロップテーブル生成のためOreResourceとModItemsをインポート
+import io.github.nk00657.expandedmekanism.common.resource.OreResource
 import io.github.nk00657.expandedmekanism.registry.ModBlocks
+import io.github.nk00657.expandedmekanism.registry.ModItems
 import mekanism.api.NBTConstants
 import mekanism.common.block.attribute.Attribute
 import mekanism.common.block.attribute.AttributeUpgradeSupport
@@ -38,13 +41,25 @@ class ModBlockLootTables : BlockLootSubProvider(emptySet(), FeatureFlags.REGISTR
      * 登録済み全ブロックに対してルートテーブルを構築する。
      */
     override fun generate() {
+        // ADDED: 新鉱石2種（通常・深層）にはシルクタッチ＆幸運対応の鉱石ドロップテーブルを適用
+        val oreRawMap = buildMap<Block, net.minecraft.world.item.Item> {
+            OreResource.entries.forEach { resource ->
+                val rawItem = ModItems.RAW_ORES.getValue(resource).get()
+                put(ModBlocks.ORES.getValue(resource).block, rawItem)
+                put(ModBlocks.DEEPSLATE_ORES.getValue(resource).block, rawItem)
+            }
+        }
+
         ModBlocks.BLOCKS.allBlocks.forEach { blockProvider ->
             val block = blockProvider.block
-            if (block is IHasTileEntity<*>) {
+            val rawDrop = oreRawMap[block]
+            if (rawDrop != null) {
+                add(block, createOreDrop(block, rawDrop))
+            } else if (block is IHasTileEntity<*>) {
                 // Mekanism機械ブロックはNBT保持用のルートテーブルを構築
                 add(block, createMachineLootTable(block))
             } else {
-                // TileEntityを持たない通常ブロック（WELL_CASING等）は自身をそのままドロップ
+                // TileEntityを持たない通常ブロック（WELL_CASING、原石ブロック、金属ブロック等）は自身をそのままドロップ
                 dropSelf(block)
             }
         }

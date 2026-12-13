@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_nickel_ore": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "expandedmekanism:nickel_ore"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "expandedmekanism:smelting/nickel_ingot_from_ore"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_nickel_ore",
+      "has_the_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "expandedmekanism:smelting/nickel_ingot_from_ore"
+    ]
+  },
+  "sends_telemetry_event": false
+}

@@ -1,10 +1,20 @@
 package io.github.nk00657.expandedmekanism.dategen
 
 import io.github.nk00657.expandedmekanism.ExpandedMekanism
+// ADDED: 鉱石5種・ブロック・スラリー参照のためOreResource/ModBlocks/ModSlurriesとMekanism 5倍化レシピビルダー群をインポート
+import io.github.nk00657.expandedmekanism.common.resource.OreResource
+import io.github.nk00657.expandedmekanism.registry.ModBlocks
 import io.github.nk00657.expandedmekanism.registry.ModFluids
 import io.github.nk00657.expandedmekanism.registry.ModGases
 // ADDED: 蒸留塔レシピのアイテム出力(PETROLEUM_COKE)参照のためModItemsとItemStackをインポート
 import io.github.nk00657.expandedmekanism.registry.ModItems
+import io.github.nk00657.expandedmekanism.registry.ModSlurries
+import mekanism.api.chemical.slurry.SlurryStack
+import mekanism.api.datagen.recipe.builder.ChemicalCrystallizerRecipeBuilder
+import mekanism.api.datagen.recipe.builder.ChemicalDissolutionRecipeBuilder
+import mekanism.api.datagen.recipe.builder.FluidSlurryToSlurryRecipeBuilder
+import mekanism.api.datagen.recipe.builder.ItemStackChemicalToItemStackRecipeBuilder
+import mekanism.api.datagen.recipe.builder.ItemStackToItemStackRecipeBuilder
 import mekanism.api.datagen.recipe.builder.PressurizedReactionRecipeBuilder
 import mekanism.api.datagen.recipe.builder.RotaryRecipeBuilder
 import mekanism.api.recipes.ingredients.creator.IngredientCreatorAccess
@@ -17,9 +27,13 @@ import net.minecraft.data.recipes.FinishedRecipe
 import net.minecraft.data.recipes.RecipeCategory
 import net.minecraft.data.recipes.RecipeProvider
 import net.minecraft.data.recipes.ShapedRecipeBuilder
+import net.minecraft.data.recipes.ShapelessRecipeBuilder
+import net.minecraft.data.recipes.SimpleCookingRecipeBuilder
 import net.minecraft.resources.ResourceLocation
+import net.minecraft.tags.FluidTags
 import net.minecraft.tags.ItemTags
 import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.crafting.Ingredient
 import net.minecraftforge.fluids.FluidStack
 import java.util.function.Consumer
 
@@ -34,6 +48,10 @@ class ModRecipeProvider(
         // ADDED: 重合反応槽および高分子中間素材のクラフトレシピ生成を追加
         buildPolymerizingRecipes(consumer)
         buildCraftingRecipes(consumer)
+        // ADDED: 新鉱石5種の精錬（チタン除外）・圧縮クラフト・Mekanism 5倍化・塩化マグネシウム再生レシピを追加
+        buildOreSmeltingAndCraftingRecipes(consumer)
+        buildOreProcessingRecipes(consumer)
+        buildKrollPrecursorRecipes(consumer)
     }
 
     // ADDED: 蒸留塔（Distillation Controller）向けの標準分留・高温コークス化レシピを生成
@@ -148,5 +166,265 @@ class ModRecipeProvider(
             .unlockedBy("has_synthetic_rubber", has(ModItems.SYNTHETIC_RUBBER.get()))
             .unlockedBy("has_high_performance_plastic", has(ModItems.HIGH_PERFORMANCE_PLASTIC.get()))
             .save(consumer, ResourceLocation(ExpandedMekanism.MOD_ID, "high_pressure_packing"))
+    }
+
+    // ADDED: 新鉱石5種の精錬・ブラスト（チタンは除外）と圧縮・展開クラフトレシピを生成
+    private fun buildOreSmeltingAndCraftingRecipes(consumer: Consumer<FinishedRecipe>) {
+        OreResource.entries.forEach { resource ->
+            val name = resource.registryName
+            val oreBlock = ModBlocks.ORES.getValue(resource).block
+            val rawBlock = ModBlocks.RAW_BLOCKS.getValue(resource).block
+            val storageBlock = ModBlocks.STORAGE_BLOCKS.getValue(resource).block
+            val rawOre = ModItems.RAW_ORES.getValue(resource).get()
+            val ingot = ModItems.INGOTS.getValue(resource).get()
+            val nugget = ModItems.NUGGETS.getValue(resource).get()
+            val dust = ModItems.DUSTS.getValue(resource).get()
+
+            // 1. 直接精錬（allowDirectSmelting == true のみ、TITANIUMはクロール法専用のため生成しない）
+            if (resource.allowDirectSmelting) {
+                // 0.7f: 鉱石・原石の標準経験値, 0.35f: 粉の標準経験値
+                // 200: かまど標準精錬tick, 100: 溶鉱炉標準精錬tick
+                addSmeltingAndBlasting(
+                    consumer = consumer,
+                    input = Ingredient.of(resource.oreTag),
+                    output = ingot,
+                    experience = 0.7f,
+                    unlockName = "has_${name}_ore",
+                    unlockItem = oreBlock,
+                    recipeSuffix = "${name}_ingot_from_ore"
+                )
+                addSmeltingAndBlasting(
+                    consumer = consumer,
+                    input = Ingredient.of(resource.rawMaterialTag),
+                    output = ingot,
+                    experience = 0.7f,
+                    unlockName = "has_raw_${name}",
+                    unlockItem = rawOre,
+                    recipeSuffix = "${name}_ingot_from_raw"
+                )
+                addSmeltingAndBlasting(
+                    consumer = consumer,
+                    input = Ingredient.of(resource.dustTag),
+                    output = ingot,
+                    experience = 0.35f,
+                    unlockName = "has_${name}_dust",
+                    unlockItem = dust,
+                    recipeSuffix = "${name}_ingot_from_dust"
+                )
+            }
+
+            // 2. 圧縮・展開クラフト（全5リソース共通）
+            // インゴット 9個 ⇄ 金属ブロック 1個
+            ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, storageBlock)
+                .pattern("###")
+                .pattern("###")
+                .pattern("###")
+                .define('#', resource.ingotTag)
+                .unlockedBy("has_${name}_ingot", has(ingot))
+                .save(consumer, ResourceLocation(ExpandedMekanism.MOD_ID, "crafting/${name}_block_from_ingots"))
+
+            ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ingot, 9)
+                .requires(resource.storageBlockTag)
+                .unlockedBy("has_${name}_block", has(storageBlock))
+                .save(consumer, ResourceLocation(ExpandedMekanism.MOD_ID, "crafting/${name}_ingot_from_block"))
+
+            // ナゲット 9個 ⇄ インゴット 1個
+            ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ingot)
+                .pattern("###")
+                .pattern("###")
+                .pattern("###")
+                .define('#', resource.nuggetTag)
+                .unlockedBy("has_${name}_nugget", has(nugget))
+                .save(consumer, ResourceLocation(ExpandedMekanism.MOD_ID, "crafting/${name}_ingot_from_nuggets"))
+
+            ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, nugget, 9)
+                .requires(resource.ingotTag)
+                .unlockedBy("has_${name}_ingot", has(ingot))
+                .save(consumer, ResourceLocation(ExpandedMekanism.MOD_ID, "crafting/${name}_nugget_from_ingot"))
+
+            // 原石 9個 ⇄ 原石ブロック 1個
+            ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, rawBlock)
+                .pattern("###")
+                .pattern("###")
+                .pattern("###")
+                .define('#', resource.rawMaterialTag)
+                .unlockedBy("has_raw_${name}", has(rawOre))
+                .save(consumer, ResourceLocation(ExpandedMekanism.MOD_ID, "crafting/raw_${name}_block_from_raw"))
+
+            ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, rawOre, 9)
+                .requires(resource.rawStorageBlockTag)
+                .unlockedBy("has_raw_${name}_block", has(rawBlock))
+                .save(consumer, ResourceLocation(ExpandedMekanism.MOD_ID, "crafting/raw_${name}_from_block"))
+        }
+    }
+
+    private fun addSmeltingAndBlasting(
+        consumer: Consumer<FinishedRecipe>,
+        input: Ingredient,
+        output: net.minecraft.world.level.ItemLike,
+        experience: Float,
+        unlockName: String,
+        unlockItem: net.minecraft.world.level.ItemLike,
+        recipeSuffix: String
+    ) {
+        // 200: バニラかまど標準時間(10秒)
+        SimpleCookingRecipeBuilder.smelting(input, RecipeCategory.MISC, output, experience, 200)
+            .unlockedBy(unlockName, has(unlockItem))
+            .save(consumer, ResourceLocation(ExpandedMekanism.MOD_ID, "smelting/$recipeSuffix"))
+
+        // 100: バニラ溶鉱炉標準時間(5秒)
+        SimpleCookingRecipeBuilder.blasting(input, RecipeCategory.MISC, output, experience, 100)
+            .unlockedBy(unlockName, has(unlockItem))
+            .save(consumer, ResourceLocation(ExpandedMekanism.MOD_ID, "blasting/$recipeSuffix"))
+    }
+
+    // ADDED: Mekanism 標準 5倍化ライン全工程のレシピを生成（全5リソース共通、数値はMekanism標準比率に準拠）
+    private fun buildOreProcessingRecipes(consumer: Consumer<FinishedRecipe>) {
+        val itemCreator = IngredientCreatorAccess.item()
+        val fluidCreator = IngredientCreatorAccess.fluid()
+        val gasCreator = IngredientCreatorAccess.gas()
+        val slurryCreator = IngredientCreatorAccess.slurry()
+
+        OreResource.entries.forEach { resource ->
+            val name = resource.registryName
+            val slurryRO = ModSlurries.ORE_SLURRIES.getValue(resource)
+            val dirtySlurry = slurryRO.dirtySlurry
+            val cleanSlurry = slurryRO.cleanSlurry
+
+            val crystal = ModItems.CRYSTALS.getValue(resource).get()
+            val shard = ModItems.SHARDS.getValue(resource).get()
+            val clump = ModItems.CLUMPS.getValue(resource).get()
+            val dirtyDust = ModItems.DIRTY_DUSTS.getValue(resource).get()
+            val dust = ModItems.DUSTS.getValue(resource).get()
+
+            // ① 化学溶解室（鉱石・原石・原石ブロック ＋ 硫酸 → 汚れたスラリ）
+            // 1L硫酸＋鉱石1 → 1000mB、1L硫酸＋原石3 → 2000mB、2L硫酸＋原石ブロック1 → 6000mB
+            ChemicalDissolutionRecipeBuilder.dissolution(
+                itemCreator.from(resource.oreTag, 1),
+                gasCreator.from(MekanismGases.SULFURIC_ACID, 1L),
+                SlurryStack(dirtySlurry, 1000L)
+            ).build(consumer, ResourceLocation(ExpandedMekanism.MOD_ID, "processing/$name/slurry/dirty/from_ore"))
+
+            ChemicalDissolutionRecipeBuilder.dissolution(
+                itemCreator.from(resource.rawMaterialTag, 3),
+                gasCreator.from(MekanismGases.SULFURIC_ACID, 1L),
+                SlurryStack(dirtySlurry, 2000L)
+            ).build(consumer, ResourceLocation(ExpandedMekanism.MOD_ID, "processing/$name/slurry/dirty/from_raw_ore"))
+
+            ChemicalDissolutionRecipeBuilder.dissolution(
+                itemCreator.from(resource.rawStorageBlockTag, 1),
+                gasCreator.from(MekanismGases.SULFURIC_ACID, 2L),
+                SlurryStack(dirtySlurry, 6000L)
+            ).build(consumer, ResourceLocation(ExpandedMekanism.MOD_ID, "processing/$name/slurry/dirty/from_raw_block"))
+
+            // ② 化学洗浄機（汚れたスラリ 1mB ＋ 水 5mB → 綺麗なスラリ 1mB）
+            FluidSlurryToSlurryRecipeBuilder.washing(
+                fluidCreator.from(FluidTags.WATER, 5),
+                slurryCreator.from(dirtySlurry, 1L),
+                SlurryStack(cleanSlurry, 1L)
+            ).build(consumer, ResourceLocation(ExpandedMekanism.MOD_ID, "processing/$name/slurry/clean"))
+
+            // ③ 化学結晶化機（綺麗なスラリ 200mB → 結晶 1個）
+            ChemicalCrystallizerRecipeBuilder.crystallizing(
+                slurryCreator.from(cleanSlurry, 200L),
+                ItemStack(crystal, 1)
+            ).build(consumer, ResourceLocation(ExpandedMekanism.MOD_ID, "processing/$name/crystal/from_slurry"))
+
+            // ④ 化学注入室（結晶・鉱石・原石・原石ブロック ＋ 塩化水素 → 欠片）
+            ItemStackChemicalToItemStackRecipeBuilder.injecting(
+                itemCreator.from(resource.crystalTag, 1),
+                gasCreator.from(MekanismGases.HYDROGEN_CHLORIDE, 1L),
+                ItemStack(shard, 1)
+            ).build(consumer, ResourceLocation(ExpandedMekanism.MOD_ID, "processing/$name/shard/from_crystal"))
+
+            ItemStackChemicalToItemStackRecipeBuilder.injecting(
+                itemCreator.from(resource.oreTag, 1),
+                gasCreator.from(MekanismGases.HYDROGEN_CHLORIDE, 1L),
+                ItemStack(shard, 4)
+            ).build(consumer, ResourceLocation(ExpandedMekanism.MOD_ID, "processing/$name/shard/from_ore"))
+
+            ItemStackChemicalToItemStackRecipeBuilder.injecting(
+                itemCreator.from(resource.rawMaterialTag, 3),
+                gasCreator.from(MekanismGases.HYDROGEN_CHLORIDE, 1L),
+                ItemStack(shard, 8)
+            ).build(consumer, ResourceLocation(ExpandedMekanism.MOD_ID, "processing/$name/shard/from_raw_ore"))
+
+            ItemStackChemicalToItemStackRecipeBuilder.injecting(
+                itemCreator.from(resource.rawStorageBlockTag, 1),
+                gasCreator.from(MekanismGases.HYDROGEN_CHLORIDE, 2L),
+                ItemStack(shard, 24)
+            ).build(consumer, ResourceLocation(ExpandedMekanism.MOD_ID, "processing/$name/shard/from_raw_block"))
+
+            // ⑤ 化学浄化室（欠片・鉱石・原石・原石ブロック ＋ 酸素 → 塊）
+            ItemStackChemicalToItemStackRecipeBuilder.purifying(
+                itemCreator.from(resource.shardTag, 1),
+                gasCreator.from(MekanismGases.OXYGEN, 1L),
+                ItemStack(clump, 1)
+            ).build(consumer, ResourceLocation(ExpandedMekanism.MOD_ID, "processing/$name/clump/from_shard"))
+
+            ItemStackChemicalToItemStackRecipeBuilder.purifying(
+                itemCreator.from(resource.oreTag, 1),
+                gasCreator.from(MekanismGases.OXYGEN, 1L),
+                ItemStack(clump, 3)
+            ).build(consumer, ResourceLocation(ExpandedMekanism.MOD_ID, "processing/$name/clump/from_ore"))
+
+            ItemStackChemicalToItemStackRecipeBuilder.purifying(
+                itemCreator.from(resource.rawMaterialTag, 1),
+                gasCreator.from(MekanismGases.OXYGEN, 1L),
+                ItemStack(clump, 2)
+            ).build(consumer, ResourceLocation(ExpandedMekanism.MOD_ID, "processing/$name/clump/from_raw_ore"))
+
+            ItemStackChemicalToItemStackRecipeBuilder.purifying(
+                itemCreator.from(resource.rawStorageBlockTag, 1),
+                gasCreator.from(MekanismGases.OXYGEN, 2L),
+                ItemStack(clump, 18)
+            ).build(consumer, ResourceLocation(ExpandedMekanism.MOD_ID, "processing/$name/clump/from_raw_block"))
+
+            // ⑥ 粉砕機（塊 → 汚れた粉、インゴット → 粉）
+            ItemStackToItemStackRecipeBuilder.crushing(
+                itemCreator.from(resource.clumpTag, 1),
+                ItemStack(dirtyDust, 1)
+            ).build(consumer, ResourceLocation(ExpandedMekanism.MOD_ID, "processing/$name/dirty_dust/from_clump"))
+
+            ItemStackToItemStackRecipeBuilder.crushing(
+                itemCreator.from(resource.ingotTag, 1),
+                ItemStack(dust, 1)
+            ).build(consumer, ResourceLocation(ExpandedMekanism.MOD_ID, "processing/$name/dust/from_ingot"))
+
+            // ⑦ 濃縮室（汚れた粉・鉱石・原石・原石ブロック → 粉）
+            ItemStackToItemStackRecipeBuilder.enriching(
+                itemCreator.from(resource.dirtyDustTag, 1),
+                ItemStack(dust, 1)
+            ).build(consumer, ResourceLocation(ExpandedMekanism.MOD_ID, "processing/$name/dust/from_dirty_dust"))
+
+            ItemStackToItemStackRecipeBuilder.enriching(
+                itemCreator.from(resource.oreTag, 1),
+                ItemStack(dust, 2)
+            ).build(consumer, ResourceLocation(ExpandedMekanism.MOD_ID, "processing/$name/dust/from_ore"))
+
+            ItemStackToItemStackRecipeBuilder.enriching(
+                itemCreator.from(resource.rawMaterialTag, 3),
+                ItemStack(dust, 4)
+            ).build(consumer, ResourceLocation(ExpandedMekanism.MOD_ID, "processing/$name/dust/from_raw_ore"))
+
+            ItemStackToItemStackRecipeBuilder.enriching(
+                itemCreator.from(resource.rawStorageBlockTag, 1),
+                ItemStack(dust, 12)
+            ).build(consumer, ResourceLocation(ExpandedMekanism.MOD_ID, "processing/$name/dust/from_raw_block"))
+        }
+    }
+
+    // ADDED: クロール法先行レシピとして、塩化マグネシウムからマグネシウム粉と塩素ガスを再生するPRCレシピを登録
+    private fun buildKrollPrecursorRecipes(consumer: Consumer<FinishedRecipe>) {
+        val magnesiumDust = ModItems.DUSTS.getValue(OreResource.MAGNESIUM).get()
+        // 1: 塩化マグネシウム粉の消費数, 100: 水・酸素消費量(mB)および反応時間(tick), 200: 塩素ガス回収量(mB)
+        PressurizedReactionRecipeBuilder.reaction(
+            IngredientCreatorAccess.item().from(ModItems.MAGNESIUM_CHLORIDE_DUST.get(), 1),
+            IngredientCreatorAccess.fluid().from(FluidTags.WATER, 100),
+            IngredientCreatorAccess.gas().from(MekanismGases.OXYGEN.get(), 100L),
+            100,
+            ItemStack(magnesiumDust, 1),
+            MekanismGases.CHLORINE.getStack(200L)
+        ).build(consumer, ResourceLocation(ExpandedMekanism.MOD_ID, "reaction/magnesium_chloride_recovery"))
     }
 }

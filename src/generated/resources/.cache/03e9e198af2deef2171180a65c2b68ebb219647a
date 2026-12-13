@@ -1,2 +1,23 @@
-// 1.20.1	2026-12-12T22:45:49.9564026	Tags for minecraft:block mod id expandedmekanism
-71b008812eac9fab0d5b2383659146c8ffecbd95 data/minecraft/tags/blocks/mineable/pickaxe.json
+// 1.20.1	2026-12-13T23:06:39.7483007	Tags for minecraft:block mod id expandedmekanism
+56f75baa412dc1ef8ae706d623112338922b3bf5 data/forge/tags/blocks/ores.json
+301ad95a2c8926ddad40eb3be0ed33c35d159391 data/forge/tags/blocks/ores/magnesium.json
+8f2135a608b694cc18ec04649c318bb739ca9a03 data/forge/tags/blocks/ores/neodymium.json
+83c6a8f7f14fe74c91de94135042e8cb2f79a0f2 data/forge/tags/blocks/ores/nickel.json
+7ee2e3ea51a3e26a11696556f617b9863a3544bd data/forge/tags/blocks/ores/titanium.json
+1444301ff285b7152e863308c769b40af0a7a7de data/forge/tags/blocks/ores/tungsten.json
+8ebeabcd57317d34573a36c1f4970df8b704e62f data/forge/tags/blocks/ores_in_ground/deepslate.json
+4c79fd525942d8e80ee36dd9236403131f59138f data/forge/tags/blocks/ores_in_ground/stone.json
+b6fa8404675520d039eb0d697862219d19bf08a2 data/forge/tags/blocks/storage_blocks.json
+ed3c995cbe5992e851988acb66ded8fd1e7e3377 data/forge/tags/blocks/storage_blocks/magnesium.json
+602092e7b66bbefdb71d62b5c8f3d91f4c2bc9a1 data/forge/tags/blocks/storage_blocks/neodymium.json
+522d1b342dfca1233139b9fd91c2b1a5e191354b data/forge/tags/blocks/storage_blocks/nickel.json
+0c62c5660e7ff1a41b57edeafc5eaeea49dff58b data/forge/tags/blocks/storage_blocks/raw_magnesium.json
+b4273dcd505851bb780008cb36e9d7006e91a40b data/forge/tags/blocks/storage_blocks/raw_neodymium.json
+086366af4ea665a791e5d8bf551e05bd81d90d83 data/forge/tags/blocks/storage_blocks/raw_nickel.json
+4c5c60c805e56884b9e16250b988e172a476b51f data/forge/tags/blocks/storage_blocks/raw_titanium.json
+0e11a203908e9d8b83913e653331729a349dd88a data/forge/tags/blocks/storage_blocks/raw_tungsten.json
+7b37aa285b0f60acfcbe2d47cf07d4aa5ff50d8d data/forge/tags/blocks/storage_blocks/titanium.json
+3c32223e75f70b22382451c3ac62b4e29409cf50 data/forge/tags/blocks/storage_blocks/tungsten.json
+e84ecd904b0a388fb9d283cc45ce99d5dbf9a566 data/minecraft/tags/blocks/mineable/pickaxe.json
+6e1db77c759d847509968ba1ed1d5cf69444694c data/minecraft/tags/blocks/needs_diamond_tool.json
+9f4cbe52044f0c6930bf4856160461fc9ce3f4ba data/minecraft/tags/blocks/needs_iron_tool.json

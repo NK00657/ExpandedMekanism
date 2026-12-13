@@ -1,6 +1,8 @@
 package io.github.nk00657.expandedmekanism.registry
 
 import io.github.nk00657.expandedmekanism.ExpandedMekanism
+// ADDED: 鉱石5種の一括アイテム登録のためOreResourceをインポート
+import io.github.nk00657.expandedmekanism.common.resource.OreResource
 // ADDED: 翻訳アノテーション付与のためTranslationをインポート
 import io.github.nk00657.expandedmekanism.dategen.Translation
 import net.minecraft.world.item.Item
@@ -35,6 +37,40 @@ object ModItems {
     @Translation(ja = "高圧パッキン", en = "High-Pressure Packing")
     val HIGH_PRESSURE_PACKING: RegistryObject<Item> = ITEMS.register("high_pressure_packing") {
         Item(Item.Properties())
+    }
+
+    // ADDED: チタン精錬（クロール法＋真空アーク炉）用中間素材アイテム
+    @Translation(ja = "スポンジチタン", en = "Sponge Titanium")
+    val SPONGE_TITANIUM: RegistryObject<Item> = ITEMS.register("sponge_titanium") {
+        Item(Item.Properties())
+    }
+
+    @Translation(ja = "塩化マグネシウムの粉", en = "Magnesium Chloride Dust")
+    val MAGNESIUM_CHLORIDE_DUST: RegistryObject<Item> = ITEMS.register("magnesium_chloride_dust") {
+        Item(Item.Properties())
+    }
+
+    // ADDED: 5種鉱石共通の8アイテム群をOreResource走査で一括登録（計40アイテム）
+    val RAW_ORES: Map<OreResource, RegistryObject<Item>> = registerPerOre { "raw_${it.registryName}" }
+    val INGOTS: Map<OreResource, RegistryObject<Item>> = registerPerOre { "${it.registryName}_ingot" }
+    val NUGGETS: Map<OreResource, RegistryObject<Item>> = registerPerOre { "${it.registryName}_nugget" }
+    val DUSTS: Map<OreResource, RegistryObject<Item>> = registerPerOre { "${it.registryName}_dust" }
+    val DIRTY_DUSTS: Map<OreResource, RegistryObject<Item>> = registerPerOre { "dirty_${it.registryName}_dust" }
+    val CLUMPS: Map<OreResource, RegistryObject<Item>> = registerPerOre { "${it.registryName}_clump" }
+    val SHARDS: Map<OreResource, RegistryObject<Item>> = registerPerOre { "${it.registryName}_shard" }
+    val CRYSTALS: Map<OreResource, RegistryObject<Item>> = registerPerOre { "${it.registryName}_crystal" }
+
+    // OreResourceごとの一括アイテム登録ヘルパー
+    private fun registerPerOre(nameProvider: (OreResource) -> String): Map<OreResource, RegistryObject<Item>> {
+        return OreResource.entries.associateWith { resource ->
+            ITEMS.register(nameProvider(resource)) { Item(Item.Properties()) }
+        }
+    }
+
+    // ADDED: OreResource経由で登録されたアイテムかを判定するためのセット（翻訳重複防止に使用）
+    val ORE_RESOURCE_ITEMS: Set<RegistryObject<Item>> by lazy {
+        (RAW_ORES.values + INGOTS.values + NUGGETS.values + DUSTS.values +
+            DIRTY_DUSTS.values + CLUMPS.values + SHARDS.values + CRYSTALS.values).toSet()
     }
 
     fun register(bus: IEventBus) {

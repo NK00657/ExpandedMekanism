@@ -1,6 +1,8 @@
 package io.github.nk00657.expandedmekanism.dategen
 
 import io.github.nk00657.expandedmekanism.ExpandedMekanism
+// ADDED: 新鉱石5種ブロックのステート・モデル一括生成のためOreResourceをインポート
+import io.github.nk00657.expandedmekanism.common.resource.OreResource
 import io.github.nk00657.expandedmekanism.registry.ModBlocks
 import io.github.nk00657.expandedmekanism.registry.ModFluids
 import net.minecraft.data.PackOutput
@@ -40,6 +42,20 @@ class ModBlockStateProvider(
             val model = models().getBuilder("block/fluid/$fluidName")
                 .texture("particle", mcLoc("block/water_still"))
             getVariantBuilder(fluidBlock).partialState().setModels(ConfiguredModel(model))
+        }
+
+        // ADDED: 新鉱石5種（計20ブロック）のブロックステート・ブロックモデル・アイテムモデルを一括生成
+        OreResource.entries.forEach { resource ->
+            listOf(
+                ModBlocks.ORES.getValue(resource).block,
+                ModBlocks.DEEPSLATE_ORES.getValue(resource).block,
+                ModBlocks.RAW_BLOCKS.getValue(resource).block,
+                ModBlocks.STORAGE_BLOCKS.getValue(resource).block
+            ).forEach { block ->
+                val blockName = ForgeRegistries.BLOCKS.getKey(block)?.path ?: return@forEach
+                allowMissingBlockTexture(blockName)
+                simpleBlockWithItem(block, cubeAll(block))
+            }
         }
     }
 

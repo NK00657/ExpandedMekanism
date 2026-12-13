@@ -5,6 +5,26 @@
     "expandedmekanism:kerosene_heater",
     "expandedmekanism:distillation_controller",
     "expandedmekanism:thermal_cracker",
-    "expandedmekanism:polymerizer"
+    "expandedmekanism:polymerizer",
+    "expandedmekanism:titanium_ore",
+    "expandedmekanism:nickel_ore",
+    "expandedmekanism:magnesium_ore",
+    "expandedmekanism:neodymium_ore",
+    "expandedmekanism:tungsten_ore",
+    "expandedmekanism:deepslate_titanium_ore",
+    "expandedmekanism:deepslate_nickel_ore",
+    "expandedmekanism:deepslate_magnesium_ore",
+    "expandedmekanism:deepslate_neodymium_ore",
+    "expandedmekanism:deepslate_tungsten_ore",
+    "expandedmekanism:raw_titanium_block",
+    "expandedmekanism:raw_nickel_block",
+    "expandedmekanism:raw_magnesium_block",
+    "expandedmekanism:raw_neodymium_block",
+    "expandedmekanism:raw_tungsten_block",
+    "expandedmekanism:titanium_block",
+    "expandedmekanism:nickel_block",
+    "expandedmekanism:magnesium_block",
+    "expandedmekanism:neodymium_block",
+    "expandedmekanism:tungsten_block"
   ]
 }

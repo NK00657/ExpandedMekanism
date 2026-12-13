@@ -1,0 +1,15 @@
+{
+  "type": "mekanism:washing",
+  "fluidInput": {
+    "amount": 5,
+    "tag": "minecraft:water"
+  },
+  "output": {
+    "amount": 1,
+    "slurry": "expandedmekanism:clean_neodymium"
+  },
+  "slurryInput": {
+    "amount": 1,
+    "slurry": "expandedmekanism:dirty_neodymium"
+  }
+}

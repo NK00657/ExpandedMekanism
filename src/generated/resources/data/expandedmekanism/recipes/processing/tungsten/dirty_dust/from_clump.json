@@ -1,0 +1,11 @@
+{
+  "type": "mekanism:crushing",
+  "input": {
+    "ingredient": {
+      "tag": "mekanism:clumps/tungsten"
+    }
+  },
+  "output": {
+    "item": "expandedmekanism:dirty_tungsten_dust"
+  }
+}

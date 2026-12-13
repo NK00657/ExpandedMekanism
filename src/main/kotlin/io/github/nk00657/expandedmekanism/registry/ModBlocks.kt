@@ -1,6 +1,8 @@
 package io.github.nk00657.expandedmekanism.registry
 
 import io.github.nk00657.expandedmekanism.ExpandedMekanism
+// ADDED: 鉱石5種の一括ブロック登録のためOreResourceとSoundType/BlockBehaviourをインポート
+import io.github.nk00657.expandedmekanism.common.resource.OreResource
 import io.github.nk00657.expandedmekanism.common.tile.machine.DistillationControllerBlockEntity
 import io.github.nk00657.expandedmekanism.common.tile.machine.KeroseneHeaterBlockEntity
 import io.github.nk00657.expandedmekanism.common.tile.machine.OilPumpJackBlockEntity
@@ -16,7 +18,11 @@ import mekanism.common.item.block.ItemBlockTooltip
 import mekanism.common.item.block.machine.ItemBlockMachine
 import mekanism.common.registration.impl.BlockDeferredRegister
 import mekanism.common.registration.impl.BlockRegistryObject
+import net.minecraft.world.item.BlockItem
 import net.minecraft.world.item.Item
+import net.minecraft.world.level.block.Block
+import net.minecraft.world.level.block.SoundType
+import net.minecraft.world.level.block.state.BlockBehaviour
 import net.minecraftforge.eventbus.api.IEventBus
 
 object ModBlocks {
@@ -105,6 +111,59 @@ object ModBlocks {
             ::ItemBlockMachine
         )
 
+    // ADDED: 新鉱石5種（OreResource）に対応する20ブロックを一括登録
+    val ORES: Map<OreResource, BlockRegistryObject<Block, BlockItem>> =
+        OreResource.entries.associateWith { resource ->
+            BLOCKS.register(
+                "${resource.registryName}_ore",
+                // 3.0f: バニラ石鉱石相当の硬さ, 3.0f: 爆破耐性
+                BlockBehaviour.Properties.of()
+                    .strength(3.0f, 3.0f)
+                    .sound(SoundType.STONE)
+                    .requiresCorrectToolForDrops()
+            )
+        }
+
+    val DEEPSLATE_ORES: Map<OreResource, BlockRegistryObject<Block, BlockItem>> =
+        OreResource.entries.associateWith { resource ->
+            BLOCKS.register(
+                "deepslate_${resource.registryName}_ore",
+                // 4.5f: バニラ深層鉱石相当の硬さ, 3.0f: 爆破耐性
+                BlockBehaviour.Properties.of()
+                    .strength(4.5f, 3.0f)
+                    .sound(SoundType.DEEPSLATE)
+                    .requiresCorrectToolForDrops()
+            )
+        }
+
+    val RAW_BLOCKS: Map<OreResource, BlockRegistryObject<Block, BlockItem>> =
+        OreResource.entries.associateWith { resource ->
+            BLOCKS.register(
+                "raw_${resource.registryName}_block",
+                // 5.0f: 原石ブロックの標準硬さ, 6.0f: 爆破耐性
+                BlockBehaviour.Properties.of()
+                    .strength(5.0f, 6.0f)
+                    .sound(SoundType.STONE)
+                    .requiresCorrectToolForDrops()
+            )
+        }
+
+    val STORAGE_BLOCKS: Map<OreResource, BlockRegistryObject<Block, BlockItem>> =
+        OreResource.entries.associateWith { resource ->
+            BLOCKS.register(
+                "${resource.registryName}_block",
+                // 5.0f: 金属ブロックの標準硬さ, 6.0f: 爆破耐性
+                BlockBehaviour.Properties.of()
+                    .strength(5.0f, 6.0f)
+                    .sound(SoundType.METAL)
+                    .requiresCorrectToolForDrops()
+            )
+        }
+
+    // ADDED: 翻訳・タグ・ルートテーブル等でOreResourceブロックを識別するためのセット
+    val ORE_RESOURCE_BLOCKS: Set<BlockRegistryObject<Block, BlockItem>> by lazy {
+        (ORES.values + DEEPSLATE_ORES.values + RAW_BLOCKS.values + STORAGE_BLOCKS.values).toSet()
+    }
 
     fun register(bus: IEventBus) {
         BLOCKS.register(bus)
