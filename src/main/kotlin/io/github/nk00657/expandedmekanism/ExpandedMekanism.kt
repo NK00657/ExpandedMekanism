@@ -9,6 +9,7 @@ import io.github.nk00657.expandedmekanism.registry.ModCreativeTabs
 import io.github.nk00657.expandedmekanism.registry.ModFluids
 import io.github.nk00657.expandedmekanism.registry.ModGases
 import io.github.nk00657.expandedmekanism.registry.ModItems
+import io.github.nk00657.expandedmekanism.registry.ModRecipes
 import net.minecraft.resources.ResourceLocation
 import net.minecraftforge.fml.common.Mod
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent
@@ -34,6 +35,7 @@ class ExpandedMekanism {
         ModGases.register(bus)
         ModCreativeTabs.register(bus)
         ModContainerTypes.register(bus)
+        ModRecipes.register(bus)
 
         // エチレン弱体化のセットアップイベント
         bus.addListener(Consumer<FMLCommonSetupEvent> { event ->

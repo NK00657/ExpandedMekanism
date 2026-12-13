@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": {
+      "item": "expandedmekanism:high_performance_plastic"
+    },
+    "R": {
+      "item": "expandedmekanism:synthetic_rubber"
+    },
+    "S": {
+      "tag": "forge:ingots/steel"
+    }
+  },
+  "pattern": [
+    "RPR",
+    "PSP",
+    "RPR"
+  ],
+  "result": {
+    "count": 2,
+    "item": "expandedmekanism:high_pressure_packing"
+  },
+  "show_notification": true
+}

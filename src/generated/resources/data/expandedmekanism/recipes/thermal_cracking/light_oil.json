@@ -1,0 +1,17 @@
+{
+  "type": "expandedmekanism:thermal_cracking",
+  "heatConsumption": 100.0,
+  "input": {
+    "amount": 10,
+    "fluid": "expandedmekanism:light_oil"
+  },
+  "leftGasOutput": {
+    "amount": 10,
+    "gas": "expandedmekanism:ethane"
+  },
+  "minTemperature": 900.0,
+  "rightGasOutput": {
+    "amount": 10,
+    "gas": "expandedmekanism:propane"
+  }
+}

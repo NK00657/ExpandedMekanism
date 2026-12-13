@@ -1,0 +1,11 @@
+{
+  "type": "expandedmekanism:distillation",
+  "input": {
+    "amount": 10,
+    "fluid": "expandedmekanism:crude_oil"
+  },
+  "itemOutput": {
+    "item": "expandedmekanism:petroleum_coke"
+  },
+  "minTemperature": 700.0
+}

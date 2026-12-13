@@ -1,0 +1,15 @@
+{
+  "type": "expandedmekanism:polymerizing",
+  "duration": 100,
+  "fluidInput": {
+    "amount": 100,
+    "fluid": "expandedmekanism:light_oil"
+  },
+  "gasInput": {
+    "amount": 50,
+    "gas": "expandedmekanism:propane"
+  },
+  "output": {
+    "item": "expandedmekanism:high_performance_plastic"
+  }
+}
