@@ -4,7 +4,12 @@
   "package": "io.github.nk00657.expandedmekanism.mixin",
   "compatibilityLevel": "JAVA_17",
   "refmap": "expandedmekanism.refmap.json",
-  "mixins": [],
+  "mixins": [
+    "AccessorTileEntityRecipeMachine",
+    "MixinMekanismBlockTypes",
+    "MixinTileEntityPressurizedReactionChamber",
+    "MixinTileEntityProgressMachine"
+  ],
   "client": [],
   "injectors": {
     "defaultRequire": 1

@@ -1,6 +1,9 @@
 package io.github.nk00657.expandedmekanism.dategen
 
 import io.github.nk00657.expandedmekanism.ExpandedMekanism
+// ADDED: ブロック用ルートテーブル生成のためLootTableProviderとLootContextParamSetsをインポート
+import net.minecraft.data.loot.LootTableProvider
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets
 import net.minecraftforge.data.event.GatherDataEvent
 import net.minecraftforge.eventbus.api.SubscribeEvent
 import net.minecraftforge.fml.common.Mod
@@ -24,5 +27,14 @@ object DataGenerators {
         val includeServer = event.includeServer()
         generator.addProvider(includeServer, ModRecipeProvider(packOutput))
         generator.addProvider(includeServer, ModBlockTagProvider(packOutput, lookupProvider, existingFileHelper))
+        // ADDED: ブロック用ルートテーブルDataGenプロバイダを登録
+        generator.addProvider(
+            includeServer,
+            LootTableProvider(
+                packOutput,
+                emptySet(),
+                listOf(LootTableProvider.SubProviderEntry(::ModBlockLootTables, LootContextParamSets.BLOCK))
+            )
+        )
     }
 }

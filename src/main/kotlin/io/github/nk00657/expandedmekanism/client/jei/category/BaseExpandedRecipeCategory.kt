@@ -77,6 +77,7 @@ abstract class BaseExpandedRecipeCategory<T : MekanismRecipe>(
 
     override fun getTitle(): Component = title
 
+    @Suppress("OVERRIDE_DEPRECATION")
     override fun getBackground(): IDrawable = background
 
     override fun getIcon(): IDrawable = icon
@@ -182,7 +183,7 @@ abstract class BaseExpandedRecipeCategory<T : MekanismRecipe>(
         // 1: ゲージ外枠ボーダー幅(1px)のオフセット
         return builder.addSlot(role, gauge.relativeX + 1, gauge.relativeY + 1)
             .addIngredients(MekanismJEI.TYPE_GAS, stacks)
-            .setCustomRenderer(MekanismJEI.TYPE_GAS, ChemicalStackRenderer<GasStack>(maxAmount, innerWidth, innerHeight))
+            .setCustomRenderer(MekanismJEI.TYPE_GAS, ChemicalStackRenderer(maxAmount, innerWidth, innerHeight))
             .setOverlay(getOverlay(gauge), 0, 0)
     }
 

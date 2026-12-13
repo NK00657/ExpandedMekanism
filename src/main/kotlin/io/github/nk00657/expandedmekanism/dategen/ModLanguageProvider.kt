@@ -1,13 +1,12 @@
 package io.github.nk00657.expandedmekanism.dategen
 
-import io.github.nk00657.expandedmekanism.ExpandedMekanism
 // ADDED: JEI用翻訳キーをDataGenで出力するためExpandedLangをインポート
+import io.github.nk00657.expandedmekanism.ExpandedMekanism
 import io.github.nk00657.expandedmekanism.common.ExpandedLang
 import io.github.nk00657.expandedmekanism.registry.ModBlocks
 import io.github.nk00657.expandedmekanism.registry.ModFluids
 import io.github.nk00657.expandedmekanism.registry.ModGases
 import io.github.nk00657.expandedmekanism.registry.ModItems
-import mekanism.common.registration.impl.GasRegistryObject
 import net.minecraft.data.PackOutput
 import net.minecraftforge.common.data.LanguageProvider
 import net.minecraftforge.registries.ForgeRegistries
