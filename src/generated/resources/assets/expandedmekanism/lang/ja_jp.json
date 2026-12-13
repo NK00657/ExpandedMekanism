@@ -44,5 +44,10 @@
   "item.expandedmekanism.synthetic_rubber": "合成ゴム",
   "item.expandedmekanism.thermal_insulation": "断熱材",
   "itemGroup.expandedmekanism": "Expanded Mekanism",
-  "itemGroup.expandedmekanism.main": "Expanded Mekanism"
+  "itemGroup.expandedmekanism.main": "Expanded Mekanism",
+  "jei.expandedmekanism.duration": "所要時間: %1$s tick (%2$s秒)",
+  "jei.expandedmekanism.energy_usage": "消費電力: %1$s/t (計 %2$s)",
+  "jei.expandedmekanism.heat_consumption": "消費熱量: %1$s",
+  "jei.expandedmekanism.temperature_min": "必要温度: %1$s 以上",
+  "jei.expandedmekanism.temperature_range": "必要温度: %1$s 〜 %2$s"
 }

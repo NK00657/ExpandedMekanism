@@ -44,5 +44,10 @@
   "item.expandedmekanism.synthetic_rubber": "Synthetic Rubber",
   "item.expandedmekanism.thermal_insulation": "Thermal Insulation",
   "itemGroup.expandedmekanism": "Expanded Mekanism",
-  "itemGroup.expandedmekanism.main": "Expanded Mekanism"
+  "itemGroup.expandedmekanism.main": "Expanded Mekanism",
+  "jei.expandedmekanism.duration": "Time: %1$s ticks (%2$ss)",
+  "jei.expandedmekanism.energy_usage": "Energy: %1$s/t (Total %2$s)",
+  "jei.expandedmekanism.heat_consumption": "Heat: %1$s",
+  "jei.expandedmekanism.temperature_min": "Min Temp: >= %1$s",
+  "jei.expandedmekanism.temperature_range": "Temp: %1$s - %2$s"
 }

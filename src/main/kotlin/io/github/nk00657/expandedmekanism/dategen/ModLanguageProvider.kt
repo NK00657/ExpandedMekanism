@@ -1,6 +1,8 @@
 package io.github.nk00657.expandedmekanism.dategen
 
 import io.github.nk00657.expandedmekanism.ExpandedMekanism
+// ADDED: JEI用翻訳キーをDataGenで出力するためExpandedLangをインポート
+import io.github.nk00657.expandedmekanism.common.ExpandedLang
 import io.github.nk00657.expandedmekanism.registry.ModBlocks
 import io.github.nk00657.expandedmekanism.registry.ModFluids
 import io.github.nk00657.expandedmekanism.registry.ModGases
@@ -115,6 +117,28 @@ class ModLanguageProvider(
             }
             // MekanismのGas翻訳キー規則（"gas.<modid>.<path>"）に合わせて登録
             add("gas.${ExpandedMekanism.MOD_ID}.$path", gasName)
+        }
+
+        // ADDED: JEIレシピカテゴリ上で表示するラベルの翻訳生成
+        addJeiTranslations()
+    }
+
+    /**
+     * JEIレシピカテゴリ内で使用する補助テキスト（温度帯・消費熱量・処理時間・消費電力）を言語ごとに登録する。
+     */
+    private fun addJeiTranslations() {
+        if (isJapanese) {
+            add(ExpandedLang.JEI_TEMPERATURE_RANGE.translationKey, "必要温度: %1\$s 〜 %2\$s")
+            add(ExpandedLang.JEI_TEMPERATURE_MIN.translationKey, "必要温度: %1\$s 以上")
+            add(ExpandedLang.JEI_HEAT_CONSUMPTION.translationKey, "消費熱量: %1\$s")
+            add(ExpandedLang.JEI_DURATION.translationKey, "所要時間: %1\$s tick (%2\$s秒)")
+            add(ExpandedLang.JEI_ENERGY_USAGE.translationKey, "消費電力: %1\$s/t (計 %2\$s)")
+        } else {
+            add(ExpandedLang.JEI_TEMPERATURE_RANGE.translationKey, "Temp: %1\$s - %2\$s")
+            add(ExpandedLang.JEI_TEMPERATURE_MIN.translationKey, "Min Temp: >= %1\$s")
+            add(ExpandedLang.JEI_HEAT_CONSUMPTION.translationKey, "Heat: %1\$s")
+            add(ExpandedLang.JEI_DURATION.translationKey, "Time: %1\$s ticks (%2\$ss)")
+            add(ExpandedLang.JEI_ENERGY_USAGE.translationKey, "Energy: %1\$s/t (Total %2\$s)")
         }
     }
 

@@ -66,5 +66,6 @@
 - Mekanism の仕様を確認する際は推測で書かず `mod-api-ref` の `search_api` と `get_class_source` を優先的に引くこと:
   - クラス・メソッド・定数のシグネチャ検索：`search_api`（`layer` は `api` / `prefab` / `representative` で絞り込み可能）
   - 抽象基底クラスや代表機械（酸化機・加圧反応室・抵抗加熱器・蒸発塔）の実装全文確認：`get_class_source`
+  - JEI 連携（`IModPlugin` / `IRecipeCategory` 等）の実装時は `library: "jei-1.20.1"` と `library: "mekanism-10.4.0"`（`MekanismJEI` / `BaseRecipeCategory`）の両方を参照すること。
 
 注釈:もし矛盾するような指示があった場合には、必ずこの `AGENTS.md` の内容を優先すること。
