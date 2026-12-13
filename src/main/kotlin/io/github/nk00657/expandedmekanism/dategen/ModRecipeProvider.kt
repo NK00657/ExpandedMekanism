@@ -8,10 +8,17 @@ import io.github.nk00657.expandedmekanism.registry.ModItems
 import mekanism.api.datagen.recipe.builder.PressurizedReactionRecipeBuilder
 import mekanism.api.datagen.recipe.builder.RotaryRecipeBuilder
 import mekanism.api.recipes.ingredients.creator.IngredientCreatorAccess
+// ADDED: 重合レシピのETHENE参照と鋼鉄インゴットタグ参照のためMekanismGases/MekanismTagsをインポート
+import mekanism.common.registries.MekanismGases
+import mekanism.common.tags.MekanismTags
 import net.minecraft.data.PackOutput
 import net.minecraft.data.recipes.FinishedRecipe
+// ADDED: 作業台クラフトレシピ生成のためRecipeCategoryとShapedRecipeBuilderをインポート
+import net.minecraft.data.recipes.RecipeCategory
 import net.minecraft.data.recipes.RecipeProvider
+import net.minecraft.data.recipes.ShapedRecipeBuilder
 import net.minecraft.resources.ResourceLocation
+import net.minecraft.tags.ItemTags
 import net.minecraft.world.item.ItemStack
 import net.minecraftforge.fluids.FluidStack
 import java.util.function.Consumer
@@ -24,6 +31,9 @@ class ModRecipeProvider(
         buildDistillationRecipes(consumer)
         buildThermalCrackingRecipes(consumer)
         buildRotaryRecipes(consumer)
+        // ADDED: 重合反応槽および高分子中間素材のクラフトレシピ生成を追加
+        buildPolymerizingRecipes(consumer)
+        buildCraftingRecipes(consumer)
     }
 
     // ADDED: 蒸留塔（Distillation Controller）向けの標準分留・高温コークス化レシピを生成
@@ -84,5 +94,59 @@ class ModRecipeProvider(
             ModGases.GASOLINE.getStack(1),
             FluidStack(ModFluids.GASOLINE.stillFluid, 1)
         ).build(consumer, ResourceLocation(ExpandedMekanism.MOD_ID, "rotary/gasoline"))
+    }
+
+    // ADDED: 重合反応槽（Polymerizer）用の初期レシピ3種を生成
+    private fun buildPolymerizingRecipes(consumer: Consumer<FinishedRecipe>) {
+        // 100: 重油消費量(mB), 50: ブタンガス消費量(mB), 2: 合成ゴム生成数, 100: 基本処理tick数
+        PolymerizingRecipeBuilder.polymerizing(
+            fluidInput = IngredientCreatorAccess.fluid().from(ModFluids.HEAVY_OIL.stillFluid, 100),
+            gasInput = IngredientCreatorAccess.gas().from(ModGases.BUTANE.get(), 50L),
+            output = ItemStack(ModItems.SYNTHETIC_RUBBER.get(), 2),
+            duration = 100
+        ).build(consumer, ResourceLocation(ExpandedMekanism.MOD_ID, "polymerizing/synthetic_rubber"))
+
+        // 100: ナフサ消費量(mB), 50: エチレンガス消費量(mB), 2: 高性能プラスチック生成数, 100: 基本処理tick数
+        PolymerizingRecipeBuilder.polymerizing(
+            fluidInput = IngredientCreatorAccess.fluid().from(ModFluids.NAPHTHA.stillFluid, 100),
+            gasInput = IngredientCreatorAccess.gas().from(MekanismGases.ETHENE.get(), 50L),
+            output = ItemStack(ModItems.HIGH_PERFORMANCE_PLASTIC.get(), 2),
+            duration = 100
+        ).build(consumer, ResourceLocation(ExpandedMekanism.MOD_ID, "polymerizing/high_performance_plastic_from_naphtha"))
+
+        // 100: 軽油消費量(mB), 50: プロパンガス消費量(mB), 1: 高性能プラスチック生成数, 100: 基本処理tick数
+        PolymerizingRecipeBuilder.polymerizing(
+            fluidInput = IngredientCreatorAccess.fluid().from(ModFluids.LIGHT_OIL.stillFluid, 100),
+            gasInput = IngredientCreatorAccess.gas().from(ModGases.PROPANE.get(), 50L),
+            output = ItemStack(ModItems.HIGH_PERFORMANCE_PLASTIC.get(), 1),
+            duration = 100
+        ).build(consumer, ResourceLocation(ExpandedMekanism.MOD_ID, "polymerizing/high_performance_plastic_from_light_oil"))
+    }
+
+    // ADDED: 高分子化学中間素材の作業台クラフトレシピ（断熱材・高圧パッキン）を生成
+    private fun buildCraftingRecipes(consumer: Consumer<FinishedRecipe>) {
+        // 2: 1回のクラフトでの断熱材生成数
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.THERMAL_INSULATION.get(), 2)
+            .pattern("PPP")
+            .pattern("RWR")
+            .pattern("PPP")
+            .define('P', ModItems.HIGH_PERFORMANCE_PLASTIC.get())
+            .define('R', ModItems.SYNTHETIC_RUBBER.get())
+            .define('W', ItemTags.WOOL)
+            .unlockedBy("has_synthetic_rubber", has(ModItems.SYNTHETIC_RUBBER.get()))
+            .unlockedBy("has_high_performance_plastic", has(ModItems.HIGH_PERFORMANCE_PLASTIC.get()))
+            .save(consumer, ResourceLocation(ExpandedMekanism.MOD_ID, "thermal_insulation"))
+
+        // 2: 1回のクラフトでの高圧パッキン生成数
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.HIGH_PRESSURE_PACKING.get(), 2)
+            .pattern("RPR")
+            .pattern("PSP")
+            .pattern("RPR")
+            .define('R', ModItems.SYNTHETIC_RUBBER.get())
+            .define('P', ModItems.HIGH_PERFORMANCE_PLASTIC.get())
+            .define('S', MekanismTags.Items.INGOTS_STEEL)
+            .unlockedBy("has_synthetic_rubber", has(ModItems.SYNTHETIC_RUBBER.get()))
+            .unlockedBy("has_high_performance_plastic", has(ModItems.HIGH_PERFORMANCE_PLASTIC.get()))
+            .save(consumer, ResourceLocation(ExpandedMekanism.MOD_ID, "high_pressure_packing"))
     }
 }

@@ -1,0 +1,48 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_high_performance_plastic": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "expandedmekanism:high_performance_plastic"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_synthetic_rubber": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "expandedmekanism:synthetic_rubber"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "expandedmekanism:thermal_insulation"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_synthetic_rubber",
+      "has_high_performance_plastic",
+      "has_the_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "expandedmekanism:thermal_insulation"
+    ]
+  },
+  "sends_telemetry_event": false
+}

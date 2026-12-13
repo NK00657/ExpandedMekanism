@@ -23,10 +23,13 @@ class ModBlockStateProvider(
         allowMissingBlockTexture("distillation_controller")
         allowMissingBlockTexture("kerosene_heater")
         allowMissingBlockTexture("thermal_cracker")
+        // ADDED: 重合反応槽の未作成テクスチャをDataGenで許容しブロックステート・モデルを生成
+        allowMissingBlockTexture("polymerizer")
 
         simpleBlockWithItem(ModBlocks.WELL_CASING.block, cubeAll(ModBlocks.WELL_CASING.block))
 
         registerSimpleMachineBlock(ModBlocks.THERMAL_CRACKER.block, "thermal_cracker")
+        registerSimpleMachineBlock(ModBlocks.POLYMERIZER.block, "polymerizer")
         registerSimpleMachineBlock(ModBlocks.OIL_PUMPJACK.block, "oil_pumpjack")
         registerSimpleMachineBlock(ModBlocks.DISTILLATION_CONTROLLER.block, "distillation_controller")
         simpleBlockWithItem(ModBlocks.KEROSENE_HEATER.block, cubeAll(ModBlocks.KEROSENE_HEATER.block))

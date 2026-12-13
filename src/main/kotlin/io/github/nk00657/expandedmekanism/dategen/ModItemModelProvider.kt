@@ -27,6 +27,24 @@ class ModItemModelProvider(
                 "textures"
             )
         }
+        // ADDED: 高分子化学ライン用アイテム4種の標準2Dアイテムモデルを生成（未作成テクスチャのエラー回避を含む）
+        listOf(
+            ModItems.SYNTHETIC_RUBBER,
+            ModItems.HIGH_PERFORMANCE_PLASTIC,
+            ModItems.THERMAL_INSULATION,
+            ModItems.HIGH_PRESSURE_PACKING
+        ).forEach { itemRO ->
+            val itemName = itemRO.id.path
+            // テクスチャPNG未作成状態でもDataGenを通すため、生成済みリソースとして追跡登録する
+            existingFileHelper.trackGenerated(
+                modLoc("item/$itemName"),
+                PackType.CLIENT_RESOURCES,
+                ".png",
+                "textures"
+            )
+            withExistingParent(itemName, mcLoc("item/generated"))
+                .texture("layer0", modLoc("item/$itemName"))
+        }
         ModFluids.FLUIDS.allFluids.forEach { fluidRO ->
             val bucket = fluidRO.bucket
             val bucketPath = ForgeRegistries.ITEMS.getKey(bucket)?.path ?: return@forEach

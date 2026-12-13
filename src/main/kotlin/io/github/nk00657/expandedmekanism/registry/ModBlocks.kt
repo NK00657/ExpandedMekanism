@@ -4,6 +4,8 @@ import io.github.nk00657.expandedmekanism.ExpandedMekanism
 import io.github.nk00657.expandedmekanism.common.tile.machine.DistillationControllerBlockEntity
 import io.github.nk00657.expandedmekanism.common.tile.machine.KeroseneHeaterBlockEntity
 import io.github.nk00657.expandedmekanism.common.tile.machine.OilPumpJackBlockEntity
+// ADDED: 重合反応槽ブロック登録のためPolymerizerBlockEntityをインポート
+import io.github.nk00657.expandedmekanism.common.tile.machine.PolymerizerBlockEntity
 import io.github.nk00657.expandedmekanism.common.tile.machine.ThermalCrackerBlockEntity
 import io.github.nk00657.expandedmekanism.dategen.Translation
 import mekanism.common.block.prefab.BlockBase
@@ -78,6 +80,25 @@ object ModBlocks {
             {
                 // 5.0f: 破壊時間(硬さ), 16.0f: 爆破耐性
                 BlockTile.BlockTileModel(ModBlockTypes.THERMAL_CRACKER) { props ->
+                    props.strength(5.0f, 16.0f).requiresCorrectToolForDrops()
+                }
+            },
+            ::ItemBlockMachine
+        )
+
+    // ADDED: 重合反応槽（Polymerizer）ブロックを登録
+    @Translation(
+        ja = "重合反応槽",
+        en = "Polymerizer",
+        descJa = "液体とガスを触媒反応で重合させ、合成ゴムや高性能プラスチックを精製する機械。",
+        descEn = "Polymerizes fluids and gases to produce synthetic rubber and high-performance plastics."
+    )
+    val POLYMERIZER: BlockRegistryObject<BlockTile.BlockTileModel<PolymerizerBlockEntity, BlockTypeTile<PolymerizerBlockEntity>>, ItemBlockMachine> =
+        BLOCKS.register(
+            "polymerizer",
+            {
+                // 5.0f: 破壊時間(硬さ), 16.0f: 爆破耐性
+                BlockTile.BlockTileModel(ModBlockTypes.POLYMERIZER) { props ->
                     props.strength(5.0f, 16.0f).requiresCorrectToolForDrops()
                 }
             },

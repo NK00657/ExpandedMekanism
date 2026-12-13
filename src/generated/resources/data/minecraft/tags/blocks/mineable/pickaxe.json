@@ -4,6 +4,7 @@
     "expandedmekanism:oil_pumpjack",
     "expandedmekanism:kerosene_heater",
     "expandedmekanism:distillation_controller",
-    "expandedmekanism:thermal_cracker"
+    "expandedmekanism:thermal_cracker",
+    "expandedmekanism:polymerizer"
   ]
 }

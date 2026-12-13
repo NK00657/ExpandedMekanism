@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": {
+      "item": "expandedmekanism:high_performance_plastic"
+    },
+    "R": {
+      "item": "expandedmekanism:synthetic_rubber"
+    },
+    "W": {
+      "tag": "minecraft:wool"
+    }
+  },
+  "pattern": [
+    "PPP",
+    "RWR",
+    "PPP"
+  ],
+  "result": {
+    "count": 2,
+    "item": "expandedmekanism:thermal_insulation"
+  },
+  "show_notification": true
+}

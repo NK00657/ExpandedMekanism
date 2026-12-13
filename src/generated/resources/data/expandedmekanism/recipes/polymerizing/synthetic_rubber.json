@@ -1,0 +1,16 @@
+{
+  "type": "expandedmekanism:polymerizing",
+  "duration": 100,
+  "fluidInput": {
+    "amount": 100,
+    "fluid": "expandedmekanism:heavy_oil"
+  },
+  "gasInput": {
+    "amount": 50,
+    "gas": "expandedmekanism:butane"
+  },
+  "output": {
+    "count": 2,
+    "item": "expandedmekanism:synthetic_rubber"
+  }
+}
