@@ -6,6 +6,7 @@ import io.github.nk00657.expandedmekanism.common.resource.OreResource
 import io.github.nk00657.expandedmekanism.registry.ModBlocks
 import io.github.nk00657.expandedmekanism.registry.ModFluids
 import net.minecraft.data.PackOutput
+import net.minecraft.resources.ResourceLocation
 import net.minecraft.server.packs.PackType
 import net.minecraft.world.level.block.Block
 import net.minecraftforge.client.model.generators.BlockStateProvider
@@ -44,19 +45,90 @@ class ModBlockStateProvider(
             getVariantBuilder(fluidBlock).partialState().setModels(ConfiguredModel(model))
         }
 
-        // ADDED: 新鉱石5種（計20ブロック）のブロックステート・ブロックモデル・アイテムモデルを一括生成
+        // MODIFIED: 新鉱石5種（計20ブロック）のブロックステート・モデルを共通グレースケール＋ティント対応へ変更
+        // 差し替えしやすいよう、ブロック種別ごとの参照先リソースを冒頭で一元定義する
+        val coloredCubeParent = ResourceLocation("mekanism", "block/colored_cube")
+        val metalBlockTexture = ResourceLocation("mekanism", "block/resource_block")
+        // 原石ブロック・鉱石オーバーレイの汎用グレースケールはMekanism本体に未存在のため自Modの一時テクスチャを使用（PNG差し替えまたはパス変更で置換可能）
+        val rawBlockTexture = modLoc("block/raw_resource_block")
+        val oreOverlayTexture = modLoc("block/ore_overlay")
+
+        // 外部Mod（mekanism）の親モデル・テクスチャ参照で ExistingFileHelper が失敗しないよう追跡登録
+        exFileHelper.trackGenerated(coloredCubeParent, PackType.CLIENT_RESOURCES, ".json", "models")
+        trackClientTexture(metalBlockTexture)
+        trackClientTexture(rawBlockTexture)
+        trackClientTexture(oreOverlayTexture)
+
+        val stoneTexture = mcLoc("block/stone")
+        val deepslateTexture = mcLoc("block/deepslate")
+
         OreResource.entries.forEach { resource ->
-            listOf(
-                ModBlocks.ORES.getValue(resource).block,
-                ModBlocks.DEEPSLATE_ORES.getValue(resource).block,
-                ModBlocks.RAW_BLOCKS.getValue(resource).block,
-                ModBlocks.STORAGE_BLOCKS.getValue(resource).block
-            ).forEach { block ->
-                val blockName = ForgeRegistries.BLOCKS.getKey(block)?.path ?: return@forEach
-                allowMissingBlockTexture(blockName)
-                simpleBlockWithItem(block, cubeAll(block))
-            }
+            // 金属ブロック・原石ブロック：Mekanism colored_cube（tintindex=0）を継承した全面着色モデル
+            registerTintedCubeBlock(ModBlocks.STORAGE_BLOCKS.getValue(resource).block, coloredCubeParent, metalBlockTexture)
+            registerTintedCubeBlock(ModBlocks.RAW_BLOCKS.getValue(resource).block, coloredCubeParent, rawBlockTexture)
+
+            // 通常鉱石・深層鉱石：石／深層岩ベース（無着色）＋鉱脈オーバーレイ（tintindex=1）の2層モデル
+            registerLayeredOreBlock(ModBlocks.ORES.getValue(resource).block, stoneTexture, oreOverlayTexture)
+            registerLayeredOreBlock(ModBlocks.DEEPSLATE_ORES.getValue(resource).block, deepslateTexture, oreOverlayTexture)
         }
+    }
+
+    /**
+     * Mekanism の colored_cube（全6面 tintindex=0）を継承した貯蔵ブロックモデルとBlockState・ItemModelを生成する。
+     */
+    private fun registerTintedCubeBlock(
+        block: Block,
+        parentModel: ResourceLocation,
+        texture: ResourceLocation
+    ) {
+        val blockName = ForgeRegistries.BLOCKS.getKey(block)?.path ?: return
+        val model = models().withExistingParent(blockName, parentModel)
+            .texture("all", texture)
+        simpleBlockWithItem(block, model)
+    }
+
+    /**
+     * ベースの石／深層岩（tintindexなし）の上に鉱脈オーバーレイ（tintindex=1）を重ねた2層鉱石モデルを生成する。
+     * 透過オーバーレイを抜くため renderType に minecraft:cutout を指定している。
+     */
+    private fun registerLayeredOreBlock(
+        block: Block,
+        baseTexture: ResourceLocation,
+        overlayTexture: ResourceLocation
+    ) {
+        val blockName = ForgeRegistries.BLOCKS.getKey(block)?.path ?: return
+        val model = models().withExistingParent(blockName, mcLoc("block/block"))
+            .renderType("minecraft:cutout")
+            .texture("particle", baseTexture)
+            .texture("base", baseTexture)
+            .texture("overlay", overlayTexture)
+            // 1層目：ベースの石／深層岩（着色しないため tintindex を設定しない）
+            .element()
+            .from(0f, 0f, 0f)
+            .to(16f, 16f, 16f)
+            .allFaces { face, faceBuilder ->
+                faceBuilder.texture("#base").cullface(face)
+            }
+            .end()
+            // 2層目：鉱脈オーバーレイ（鉱脈部分のみ着色するため tintindex=1 を指定）
+            .element()
+            .from(0f, 0f, 0f)
+            .to(16f, 16f, 16f)
+            .allFaces { face, faceBuilder ->
+                faceBuilder.texture("#overlay").tintindex(1).cullface(face)
+            }
+            .end()
+        simpleBlockWithItem(block, model)
+    }
+
+    /** 外部Modテクスチャ・一時テクスチャ参照時に ExistingFileHelper の検証エラーを防ぐ */
+    private fun trackClientTexture(texture: ResourceLocation) {
+        exFileHelper.trackGenerated(
+            texture,
+            PackType.CLIENT_RESOURCES,
+            ".png",
+            "textures"
+        )
     }
 
     @Suppress("UNUSED_PARAMETER")

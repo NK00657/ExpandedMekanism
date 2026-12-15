@@ -1,6 +1,7 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "expandedmekanism:item/raw_tungsten"
+    "layer0": "mekanism:item/empty",
+    "layer1": "expandedmekanism:item/raw_ore"
   }
 }

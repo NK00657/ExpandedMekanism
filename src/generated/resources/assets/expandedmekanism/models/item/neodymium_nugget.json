@@ -1,6 +1,7 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "expandedmekanism:item/neodymium_nugget"
+    "layer0": "mekanism:item/empty",
+    "layer1": "mekanism:item/nugget"
   }
 }

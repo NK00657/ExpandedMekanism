@@ -1,6 +1,8 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "expandedmekanism:item/titanium_shard"
+    "layer0": "mekanism:item/empty",
+    "layer1": "mekanism:item/shard",
+    "layer2": "mekanism:item/shard_overlay"
   }
 }

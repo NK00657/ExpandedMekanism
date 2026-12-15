@@ -1,6 +1,6 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "parent": "mekanism:block/colored_cube",
   "textures": {
-    "all": "expandedmekanism:block/raw_titanium_block"
+    "all": "expandedmekanism:block/raw_resource_block"
   }
 }
