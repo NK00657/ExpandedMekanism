@@ -36,6 +36,10 @@ object ModGases {
     @Translation(ja = "ブタン")
     val BUTANE: GasRegistryObject<Gas> = GASES.register("butane", 0xE0B070, GasAttributes.Fuel(40, 64000.floatingLong))
 
+    // ADDED: V2減圧・空気輸送システム基盤用の空気ガス（燃料属性などは付与せず汎用レシピにも混ぜない）
+    @Translation(ja = "空気", en = "Air")
+    val AIR: GasRegistryObject<Gas> = GASES.register("air", 0xCCE8FF)
+
     fun register(bus: IEventBus) {
         GASES.register(bus)
     }

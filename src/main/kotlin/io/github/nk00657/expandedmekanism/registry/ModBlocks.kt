@@ -2,6 +2,8 @@ package io.github.nk00657.expandedmekanism.registry
 
 import io.github.nk00657.expandedmekanism.ExpandedMekanism
 // ADDED: 鉱石5種の一括ブロック登録のためOreResourceとSoundType/BlockBehaviourをインポート
+import io.github.nk00657.expandedmekanism.common.block.AirDuctBlock
+import io.github.nk00657.expandedmekanism.common.block.AirVentBlock
 import io.github.nk00657.expandedmekanism.common.resource.OreResource
 import io.github.nk00657.expandedmekanism.common.tile.machine.DistillationControllerBlockEntity
 import io.github.nk00657.expandedmekanism.common.tile.machine.KeroseneHeaterBlockEntity
@@ -110,6 +112,41 @@ object ModBlocks {
             },
             ::ItemBlockMachine
         )
+
+    // ADDED: V2圧力（減圧）システム基盤の空気輸送専用ダクトおよび簡易排気ベントを登録
+    @Translation(
+        ja = "空気ダクト",
+        en = "Air Duct",
+        descJa = "空気および減圧ライン専用の密閉ダクト。通常の加圧チューブとは接続できない。",
+        descEn = "Dedicated duct for air transport and vacuum extraction. Incompatible with standard pressurized tubes."
+    )
+    val AIR_DUCT: BlockRegistryObject<AirDuctBlock, BlockItem> =
+        BLOCKS.register("air_duct") {
+            // 1.5f: Mekanismパイプ準拠の硬さ, 6.0f: 爆破耐性（非フルブロックのためnoOcclusion必須）
+            AirDuctBlock(
+                BlockBehaviour.Properties.of()
+                    .strength(1.5f, 6.0f)
+                    .sound(SoundType.METAL)
+                    .noOcclusion()
+            )
+        }
+
+    @Translation(
+        ja = "排気ベント",
+        en = "Air Vent",
+        descJa = "空気ダクトから送られた空気を大気中へ逃がして破棄する終端ブロック。",
+        descEn = "Terminal exhaust vent that releases air delivered from air ducts into the atmosphere."
+    )
+    val AIR_VENT: BlockRegistryObject<AirVentBlock, BlockItem> =
+        BLOCKS.register("air_vent") {
+            // 3.5f: 金属機械筐体相当の硬さ, 9.0f: 爆破耐性
+            AirVentBlock(
+                BlockBehaviour.Properties.of()
+                    .strength(3.5f, 9.0f)
+                    .sound(SoundType.METAL)
+                    .requiresCorrectToolForDrops()
+            )
+        }
 
     // ADDED: 新鉱石5種（OreResource）に対応する20ブロックを一括登録
     val ORES: Map<OreResource, BlockRegistryObject<Block, BlockItem>> =

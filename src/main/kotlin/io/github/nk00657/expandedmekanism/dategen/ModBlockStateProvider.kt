@@ -1,16 +1,20 @@
 package io.github.nk00657.expandedmekanism.dategen
 
 import io.github.nk00657.expandedmekanism.ExpandedMekanism
+import io.github.nk00657.expandedmekanism.common.block.AirDuctBlock
+import io.github.nk00657.expandedmekanism.common.block.AirDuctMode
 // ADDED: 新鉱石5種ブロックのステート・モデル一括生成のためOreResourceをインポート
 import io.github.nk00657.expandedmekanism.common.resource.OreResource
 import io.github.nk00657.expandedmekanism.registry.ModBlocks
 import io.github.nk00657.expandedmekanism.registry.ModFluids
+import net.minecraft.core.Direction
 import net.minecraft.data.PackOutput
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.server.packs.PackType
 import net.minecraft.world.level.block.Block
 import net.minecraftforge.client.model.generators.BlockStateProvider
 import net.minecraftforge.client.model.generators.ConfiguredModel
+import net.minecraftforge.client.model.generators.ModelFile
 import net.minecraftforge.common.data.ExistingFileHelper
 import net.minecraftforge.registries.ForgeRegistries
 
@@ -36,6 +40,10 @@ class ModBlockStateProvider(
         registerSimpleMachineBlock(ModBlocks.OIL_PUMPJACK.block, "oil_pumpjack")
         registerSimpleMachineBlock(ModBlocks.DISTILLATION_CONTROLLER.block, "distillation_controller")
         simpleBlockWithItem(ModBlocks.KEROSENE_HEATER.block, cubeAll(ModBlocks.KEROSENE_HEATER.block))
+
+        // ADDED: 空気ダクト（Multipart 6x6x6コア＋6x6x5アーム）と排気ベントのブロックステート・モデルを生成
+        registerAirDuctBlockAndModel()
+        registerAirVentBlockAndModel()
 
         ModFluids.FLUIDS.allFluids.forEach { fluidRO ->
             val fluidBlock = fluidRO.block
@@ -145,5 +153,137 @@ class ModBlockStateProvider(
             ".png",
             "textures"
         )
+    }
+
+    /**
+     * AirDuct用の中心コア（6x6x6）・方向別アーム（6x6x5）モデルとMultipart BlockStateを生成する。
+     * 専用PNG未作成でもゲーム内でモード識別できるよう、バニラ金属・色コンクリートテクスチャで仮構成している。
+     */
+    private fun registerAirDuctBlockAndModel() {
+        val coreTexture = mcLoc("block/iron_block")
+        val armBaseTexture = mcLoc("block/light_gray_concrete")
+        val pullAccentTexture = mcLoc("block/cyan_concrete")
+        val pushAccentTexture = mcLoc("block/orange_concrete")
+
+        val coreModel = models().withExistingParent("block/air_duct_core", mcLoc("block/block"))
+            .texture("particle", coreTexture)
+            .texture("core", coreTexture)
+            .element()
+            .from(5f, 5f, 5f)
+            .to(11f, 11f, 11f)
+            .allFaces { _, face -> face.texture("#core") }
+            .end()
+
+        val normalArmModel = buildAirDuctArmModel("block/air_duct_arm_normal", armBaseTexture, null)
+        val pullArmModel = buildAirDuctArmModel("block/air_duct_arm_pull", armBaseTexture, pullAccentTexture)
+        val pushArmModel = buildAirDuctArmModel("block/air_duct_arm_push", armBaseTexture, pushAccentTexture)
+
+        val armModels = mapOf(
+            AirDuctMode.NORMAL to normalArmModel,
+            AirDuctMode.PULL to pullArmModel,
+            AirDuctMode.PUSH to pushArmModel
+        )
+
+        val multipartBuilder = getMultipartBuilder(ModBlocks.AIR_DUCT.block)
+            .part()
+            .modelFile(coreModel)
+            .addModel()
+            .end()
+
+        // NORTH(-Z)基準のモデルをBlockStateのX/Y回転で6方向へ展開する
+        val rotations = mapOf(
+            Direction.NORTH to (0 to 0),
+            Direction.EAST to (0 to 90),
+            Direction.SOUTH to (0 to 180),
+            Direction.WEST to (0 to 270),
+            Direction.UP to (270 to 0),
+            Direction.DOWN to (90 to 0)
+        )
+
+        for (dir in Direction.entries) {
+            val (rotX, rotY) = rotations.getValue(dir)
+            val prop = AirDuctBlock.getProperty(dir)
+            for ((mode, modelFile) in armModels) {
+                multipartBuilder.part()
+                    .modelFile(modelFile)
+                    .rotationX(rotX)
+                    .rotationY(rotY)
+                    .addModel()
+                    .condition(prop, mode)
+                    .end()
+            }
+        }
+
+        // インベントリ用アイテムモデル（中心コア＋東西貫通アームで配管形状を表現）
+        val itemModel = models().withExistingParent("block/air_duct_inventory", mcLoc("block/block"))
+            .texture("particle", coreTexture)
+            .texture("core", coreTexture)
+            .texture("arm", armBaseTexture)
+            .element()
+            .from(5f, 5f, 5f)
+            .to(11f, 11f, 11f)
+            .allFaces { _, face -> face.texture("#core") }
+            .end()
+            .element()
+            .from(0f, 5f, 5f)
+            .to(5f, 11f, 11f)
+            .allFaces { _, face -> face.texture("#arm") }
+            .end()
+            .element()
+            .from(11f, 5f, 5f)
+            .to(16f, 11f, 11f)
+            .allFaces { _, face -> face.texture("#arm") }
+            .end()
+
+        simpleBlockItem(ModBlocks.AIR_DUCT.block, itemModel)
+    }
+
+    /**
+     * NORTH向き（Z: 0..5）の6x6x5アームモデルを生成する。PULL/PUSH時は先端に識別用カラーフランジを付加する。
+     */
+    private fun buildAirDuctArmModel(
+        name: String,
+        armTexture: ResourceLocation,
+        accentTexture: ResourceLocation?
+    ): ModelFile {
+        val builder = models().withExistingParent(name, mcLoc("block/block"))
+            .texture("particle", armTexture)
+            .texture("arm", armTexture)
+
+        if (accentTexture == null) {
+            builder.element()
+                .from(5f, 5f, 0f)
+                .to(11f, 11f, 5f)
+                .allFaces { _, face -> face.texture("#arm") }
+                .end()
+        } else {
+            builder.texture("accent", accentTexture)
+                // アーム本体（Z: 2..5）
+                .element()
+                .from(5f, 5f, 2f)
+                .to(11f, 11f, 5f)
+                .allFaces { _, face -> face.texture("#arm") }
+                .end()
+                // 先端識別フランジ（Z: 0..2）
+                .element()
+                .from(4.5f, 4.5f, 0f)
+                .to(11.5f, 11.5f, 2f)
+                .allFaces { _, face -> face.texture("#accent") }
+                .end()
+        }
+        return builder
+    }
+
+    /**
+     * 簡易排気ベント（AirVent）のモデルとBlockStateを生成する。
+     */
+    private fun registerAirVentBlockAndModel() {
+        val ventModel = models().cubeBottomTop(
+            "air_vent",
+            mcLoc("block/iron_block"),
+            mcLoc("block/blast_furnace_top"),
+            mcLoc("block/blast_furnace_top")
+        )
+        simpleBlockWithItem(ModBlocks.AIR_VENT.block, ventModel)
     }
 }

@@ -1,6 +1,8 @@
 package io.github.nk00657.expandedmekanism.registry
 
 import io.github.nk00657.expandedmekanism.ExpandedMekanism
+import io.github.nk00657.expandedmekanism.common.tile.duct.AirDuctBlockEntity
+import io.github.nk00657.expandedmekanism.common.tile.duct.AirVentBlockEntity
 import io.github.nk00657.expandedmekanism.common.tile.machine.DistillationControllerBlockEntity
 import io.github.nk00657.expandedmekanism.common.tile.machine.KeroseneHeaterBlockEntity
 import io.github.nk00657.expandedmekanism.common.tile.machine.OilPumpJackBlockEntity
@@ -31,6 +33,16 @@ object ModBlockEntities {
     // ADDED: 重合反応槽（Polymerizer）のBlockEntityTypeを登録
     val POLYMERIZER: TileEntityTypeRegistryObject<PolymerizerBlockEntity> =
         BLOCK_ENTITIES.register(ModBlocks.POLYMERIZER, ::PolymerizerBlockEntity)
+
+    // ADDED: 空気ダクトおよび簡易排気ベントのBlockEntityTypeを登録
+    val AIR_DUCT: TileEntityTypeRegistryObject<AirDuctBlockEntity> =
+        BLOCK_ENTITIES.builder(ModBlocks.AIR_DUCT, ::AirDuctBlockEntity)
+            .serverTicker(AirDuctBlockEntity::tickServer)
+            .build()
+
+    val AIR_VENT: TileEntityTypeRegistryObject<AirVentBlockEntity> =
+        BLOCK_ENTITIES.builder(ModBlocks.AIR_VENT, ::AirVentBlockEntity)
+            .build()
 
     fun register(bus: IEventBus) {
         BLOCK_ENTITIES.register(bus)

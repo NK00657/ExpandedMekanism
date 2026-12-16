@@ -16,7 +16,15 @@ enum class ExpandedLang(
     JEI_TEMPERATURE_MIN("jei", "temperature_min"),
     JEI_HEAT_CONSUMPTION("jei", "heat_consumption"),
     JEI_DURATION("jei", "duration"),
-    JEI_ENERGY_USAGE("jei", "energy_usage");
+    JEI_ENERGY_USAGE("jei", "energy_usage"),
+    // ADDED: AirDuct・AirVent用のモード表示および通知メッセージ翻訳キー
+    AIR_DUCT_MODE_NORMAL("mode", "air_duct.normal"),
+    AIR_DUCT_MODE_PULL("mode", "air_duct.pull"),
+    AIR_DUCT_MODE_PUSH("mode", "air_duct.push"),
+    AIR_DUCT_MODE_NONE("mode", "air_duct.none"),
+    AIR_DUCT_TOGGLE_MODE("message", "air_duct.toggle_mode"),
+    AIR_DUCT_VIEW_INFO("message", "air_duct.view_info"),
+    AIR_VENT_INFO("message", "air_vent.info");
     //DESCRIPTION_DISTILLATION_CONTROLLER("description","distillation_controller");
 
 

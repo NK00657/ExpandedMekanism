@@ -1,4 +1,6 @@
-// 1.20.1	2026-12-13T23:06:39.7493246	Loot Tables
+// 1.20.1	2026-12-16T11:55:42.7502084	Loot Tables
+ecdd0b3a5b85d07e99eb35998a658f3621f1661b data/expandedmekanism/loot_tables/blocks/air_duct.json
+8921dfe76d0801de36d2cb443ce99504baeccca4 data/expandedmekanism/loot_tables/blocks/air_vent.json
 cd5a77f6073d3f4422df4e64996473c6ba90f5e6 data/expandedmekanism/loot_tables/blocks/deepslate_magnesium_ore.json
 b3ebeefc56043d0433ae966cb24dff15014baf29 data/expandedmekanism/loot_tables/blocks/deepslate_neodymium_ore.json
 bc751bd742ebc7df2075894d1c56d3373443139a data/expandedmekanism/loot_tables/blocks/deepslate_nickel_ore.json

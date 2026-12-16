@@ -130,6 +130,9 @@ class ModLanguageProvider(
         // ADDED: JEIレシピカテゴリ上で表示するラベルの翻訳生成
         addJeiTranslations()
 
+        // ADDED: AirDuct・AirVent用のモード表示および通知メッセージ翻訳生成
+        addAirDuctTranslations()
+
         // ADDED: 新鉱石5種（ブロック・アイテム・スラリー）の翻訳一括生成
         addOreTranslations()
     }
@@ -187,6 +190,29 @@ class ModLanguageProvider(
             add(ExpandedLang.JEI_HEAT_CONSUMPTION.translationKey, "Heat: %1\$s")
             add(ExpandedLang.JEI_DURATION.translationKey, "Time: %1\$s ticks (%2\$ss)")
             add(ExpandedLang.JEI_ENERGY_USAGE.translationKey, "Energy: %1\$s/t (Total %2\$s)")
+        }
+    }
+
+    /**
+     * AirDuctおよびAirVentの操作時に表示するモード名・アクションバーメッセージの翻訳を登録する。
+     */
+    private fun addAirDuctTranslations() {
+        if (isJapanese) {
+            add(ExpandedLang.AIR_DUCT_MODE_NORMAL.translationKey, "通常")
+            add(ExpandedLang.AIR_DUCT_MODE_PULL.translationKey, "吸い出し (PULL)")
+            add(ExpandedLang.AIR_DUCT_MODE_PUSH.translationKey, "押し出し (PUSH)")
+            add(ExpandedLang.AIR_DUCT_MODE_NONE.translationKey, "遮断 (NONE)")
+            add(ExpandedLang.AIR_DUCT_TOGGLE_MODE.translationKey, "空気ダクト [%1\$s]: %2\$s")
+            add(ExpandedLang.AIR_DUCT_VIEW_INFO.translationKey, "空気ダクト [%1\$s]: %2\$s (%3\$s / %4\$s mB)")
+            add(ExpandedLang.AIR_VENT_INFO.translationKey, "排気ベント 累計排気量: %1\$s mB")
+        } else {
+            add(ExpandedLang.AIR_DUCT_MODE_NORMAL.translationKey, "Normal")
+            add(ExpandedLang.AIR_DUCT_MODE_PULL.translationKey, "Pull")
+            add(ExpandedLang.AIR_DUCT_MODE_PUSH.translationKey, "Push")
+            add(ExpandedLang.AIR_DUCT_MODE_NONE.translationKey, "None")
+            add(ExpandedLang.AIR_DUCT_TOGGLE_MODE.translationKey, "Air Duct [%1\$s]: %2\$s")
+            add(ExpandedLang.AIR_DUCT_VIEW_INFO.translationKey, "Air Duct [%1\$s]: %2\$s (%3\$s / %4\$s mB)")
+            add(ExpandedLang.AIR_VENT_INFO.translationKey, "Air Vent Total Exhausted: %1\$s mB")
         }
     }
 

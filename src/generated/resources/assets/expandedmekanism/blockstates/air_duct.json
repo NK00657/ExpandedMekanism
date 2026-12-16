@@ -1,0 +1,168 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "expandedmekanism:block/air_duct_core"
+      }
+    },
+    {
+      "apply": {
+        "model": "expandedmekanism:block/air_duct_arm_normal",
+        "x": 90
+      },
+      "when": {
+        "down": "normal"
+      }
+    },
+    {
+      "apply": {
+        "model": "expandedmekanism:block/air_duct_arm_pull",
+        "x": 90
+      },
+      "when": {
+        "down": "pull"
+      }
+    },
+    {
+      "apply": {
+        "model": "expandedmekanism:block/air_duct_arm_push",
+        "x": 90
+      },
+      "when": {
+        "down": "push"
+      }
+    },
+    {
+      "apply": {
+        "model": "expandedmekanism:block/air_duct_arm_normal",
+        "x": 270
+      },
+      "when": {
+        "up": "normal"
+      }
+    },
+    {
+      "apply": {
+        "model": "expandedmekanism:block/air_duct_arm_pull",
+        "x": 270
+      },
+      "when": {
+        "up": "pull"
+      }
+    },
+    {
+      "apply": {
+        "model": "expandedmekanism:block/air_duct_arm_push",
+        "x": 270
+      },
+      "when": {
+        "up": "push"
+      }
+    },
+    {
+      "apply": {
+        "model": "expandedmekanism:block/air_duct_arm_normal"
+      },
+      "when": {
+        "north": "normal"
+      }
+    },
+    {
+      "apply": {
+        "model": "expandedmekanism:block/air_duct_arm_pull"
+      },
+      "when": {
+        "north": "pull"
+      }
+    },
+    {
+      "apply": {
+        "model": "expandedmekanism:block/air_duct_arm_push"
+      },
+      "when": {
+        "north": "push"
+      }
+    },
+    {
+      "apply": {
+        "model": "expandedmekanism:block/air_duct_arm_normal",
+        "y": 180
+      },
+      "when": {
+        "south": "normal"
+      }
+    },
+    {
+      "apply": {
+        "model": "expandedmekanism:block/air_duct_arm_pull",
+        "y": 180
+      },
+      "when": {
+        "south": "pull"
+      }
+    },
+    {
+      "apply": {
+        "model": "expandedmekanism:block/air_duct_arm_push",
+        "y": 180
+      },
+      "when": {
+        "south": "push"
+      }
+    },
+    {
+      "apply": {
+        "model": "expandedmekanism:block/air_duct_arm_normal",
+        "y": 270
+      },
+      "when": {
+        "west": "normal"
+      }
+    },
+    {
+      "apply": {
+        "model": "expandedmekanism:block/air_duct_arm_pull",
+        "y": 270
+      },
+      "when": {
+        "west": "pull"
+      }
+    },
+    {
+      "apply": {
+        "model": "expandedmekanism:block/air_duct_arm_push",
+        "y": 270
+      },
+      "when": {
+        "west": "push"
+      }
+    },
+    {
+      "apply": {
+        "model": "expandedmekanism:block/air_duct_arm_normal",
+        "y": 90
+      },
+      "when": {
+        "east": "normal"
+      }
+    },
+    {
+      "apply": {
+        "model": "expandedmekanism:block/air_duct_arm_pull",
+        "y": 90
+      },
+      "when": {
+        "east": "pull"
+      }
+    },
+    {
+      "apply": {
+        "model": "expandedmekanism:block/air_duct_arm_push",
+        "y": 90
+      },
+      "when": {
+        "east": "push"
+      }
+    }
+  ]
+}

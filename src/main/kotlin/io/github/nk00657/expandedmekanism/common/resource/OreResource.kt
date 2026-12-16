@@ -39,7 +39,7 @@ enum class OreResource(
         registryName = "titanium",
         jaName = "チタン",
         enName = "Titanium",
-        tint = 0xB0C4DE,
+        tint = 0xD884C8,
         minY = -48,
         maxY = 24,
         veinSize = 5,
