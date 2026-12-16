@@ -24,7 +24,11 @@ enum class ExpandedLang(
     AIR_DUCT_MODE_NONE("mode", "air_duct.none"),
     AIR_DUCT_TOGGLE_MODE("message", "air_duct.toggle_mode"),
     AIR_DUCT_VIEW_INFO("message", "air_duct.view_info"),
-    AIR_VENT_INFO("message", "air_vent.info");
+    AIR_VENT_INFO("message", "air_vent.info"),
+    // ADDED: 不安定ガス（UnstableGasAttribute）のツールチップ表示用翻訳キー
+    CHEMICAL_ATTRIBUTE_UNSTABLE("chemical_attribute", "unstable"),
+    CHEMICAL_ATTRIBUTE_UNSTABLE_BYPRODUCT("chemical_attribute", "unstable.byproduct"),
+    CHEMICAL_ATTRIBUTE_UNSTABLE_HEAT("chemical_attribute", "unstable.heat");
     //DESCRIPTION_DISTILLATION_CONTROLLER("description","distillation_controller");
 
 

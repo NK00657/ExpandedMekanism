@@ -133,6 +133,9 @@ class ModLanguageProvider(
         // ADDED: AirDuct・AirVent用のモード表示および通知メッセージ翻訳生成
         addAirDuctTranslations()
 
+        // ADDED: 不安定ガス属性（UnstableGasAttribute）のツールチップ用翻訳生成
+        addUnstableGasTranslations()
+
         // ADDED: 新鉱石5種（ブロック・アイテム・スラリー）の翻訳一括生成
         addOreTranslations()
     }
@@ -213,6 +216,21 @@ class ModLanguageProvider(
             add(ExpandedLang.AIR_DUCT_TOGGLE_MODE.translationKey, "Air Duct [%1\$s]: %2\$s")
             add(ExpandedLang.AIR_DUCT_VIEW_INFO.translationKey, "Air Duct [%1\$s]: %2\$s (%3\$s / %4\$s mB)")
             add(ExpandedLang.AIR_VENT_INFO.translationKey, "Air Vent Total Exhausted: %1\$s mB")
+        }
+    }
+
+    /**
+     * 不安定ガス（UnstableGasAttribute）のツールチップ用翻訳を登録する。
+     */
+    private fun addUnstableGasTranslations() {
+        if (isJapanese) {
+            add(ExpandedLang.CHEMICAL_ATTRIBUTE_UNSTABLE.translationKey, "不安定ガス: 最大 %1\$s/tick で分解（貯蔵率に比例）")
+            add(ExpandedLang.CHEMICAL_ATTRIBUTE_UNSTABLE_BYPRODUCT.translationKey, "分解副産物: %1\$s")
+            add(ExpandedLang.CHEMICAL_ATTRIBUTE_UNSTABLE_HEAT.translationKey, "分解廃熱: %1\$s")
+        } else {
+            add(ExpandedLang.CHEMICAL_ATTRIBUTE_UNSTABLE.translationKey, "Unstable: Decays up to %1\$s/tick by tank fill")
+            add(ExpandedLang.CHEMICAL_ATTRIBUTE_UNSTABLE_BYPRODUCT.translationKey, "Decay Byproduct: %1\$s")
+            add(ExpandedLang.CHEMICAL_ATTRIBUTE_UNSTABLE_HEAT.translationKey, "Decay Heat: %1\$s")
         }
     }
 
