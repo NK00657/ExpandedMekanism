@@ -32,11 +32,20 @@ class ModBlockStateProvider(
         allowMissingBlockTexture("thermal_cracker")
         // ADDED: 重合反応槽の未作成テクスチャをDataGenで許容しブロックステート・モデルを生成
         allowMissingBlockTexture("polymerizer")
+        // ADDED: V2チタン精錬ライン用4機械の未作成テクスチャをDataGenで許容
+        allowMissingBlockTexture("chlorination_reactor")
+        allowMissingBlockTexture("melting_furnace")
+        allowMissingBlockTexture("reduction_furnace")
+        allowMissingBlockTexture("vacuum_arc_furnace")
 
         simpleBlockWithItem(ModBlocks.WELL_CASING.block, cubeAll(ModBlocks.WELL_CASING.block))
 
         registerSimpleMachineBlock(ModBlocks.THERMAL_CRACKER.block, "thermal_cracker")
         registerSimpleMachineBlock(ModBlocks.POLYMERIZER.block, "polymerizer")
+        registerSimpleMachineBlock(ModBlocks.CHLORINATION_REACTOR.block, "chlorination_reactor")
+        registerSimpleMachineBlock(ModBlocks.MELTING_FURNACE.block, "melting_furnace")
+        registerSimpleMachineBlock(ModBlocks.REDUCTION_FURNACE.block, "reduction_furnace")
+        registerSimpleMachineBlock(ModBlocks.VACUUM_ARC_FURNACE.block, "vacuum_arc_furnace")
         registerSimpleMachineBlock(ModBlocks.OIL_PUMPJACK.block, "oil_pumpjack")
         registerSimpleMachineBlock(ModBlocks.DISTILLATION_CONTROLLER.block, "distillation_controller")
         simpleBlockWithItem(ModBlocks.KEROSENE_HEATER.block, cubeAll(ModBlocks.KEROSENE_HEATER.block))

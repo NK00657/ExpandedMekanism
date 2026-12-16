@@ -136,6 +136,9 @@ class ModLanguageProvider(
         // ADDED: 不安定ガス属性（UnstableGasAttribute）のツールチップ用翻訳生成
         addUnstableGasTranslations()
 
+        // ADDED: 真空アーク溶解炉GUI用の翻訳生成
+        addVacuumGuiTranslations()
+
         // ADDED: 新鉱石5種（ブロック・アイテム・スラリー）の翻訳一括生成
         addOreTranslations()
     }
@@ -187,12 +190,14 @@ class ModLanguageProvider(
             add(ExpandedLang.JEI_HEAT_CONSUMPTION.translationKey, "消費熱量: %1\$s")
             add(ExpandedLang.JEI_DURATION.translationKey, "所要時間: %1\$s tick (%2\$s秒)")
             add(ExpandedLang.JEI_ENERGY_USAGE.translationKey, "消費電力: %1\$s/t (計 %2\$s)")
+            add(ExpandedLang.JEI_MAX_AIR.translationKey, "真空条件: 空気残量 %1\$s mB 以下")
         } else {
             add(ExpandedLang.JEI_TEMPERATURE_RANGE.translationKey, "Temp: %1\$s - %2\$s")
             add(ExpandedLang.JEI_TEMPERATURE_MIN.translationKey, "Min Temp: >= %1\$s")
             add(ExpandedLang.JEI_HEAT_CONSUMPTION.translationKey, "Heat: %1\$s")
             add(ExpandedLang.JEI_DURATION.translationKey, "Time: %1\$s ticks (%2\$ss)")
             add(ExpandedLang.JEI_ENERGY_USAGE.translationKey, "Energy: %1\$s/t (Total %2\$s)")
+            add(ExpandedLang.JEI_MAX_AIR.translationKey, "Vacuum: Air <= %1\$s mB")
         }
     }
 
@@ -234,6 +239,21 @@ class ModLanguageProvider(
         }
     }
 
+
+    /**
+     * 真空アーク溶解炉のGUI表示用翻訳を登録する。
+     */
+    private fun addVacuumGuiTranslations() {
+        if (isJapanese) {
+            add(ExpandedLang.GUI_VACUUM_AIR.translationKey, "空気: %1\$s / <= %2\$s mB")
+            add(ExpandedLang.GUI_VACUUM_STATUS_OK.translationKey, "状態: 真空OK")
+            add(ExpandedLang.GUI_VACUUM_STATUS_HIGH.translationKey, "状態: 排気不足")
+        } else {
+            add(ExpandedLang.GUI_VACUUM_AIR.translationKey, "Air: %1\$s / <= %2\$s mB")
+            add(ExpandedLang.GUI_VACUUM_STATUS_OK.translationKey, "Vacuum: OK")
+            add(ExpandedLang.GUI_VACUUM_STATUS_HIGH.translationKey, "Vacuum: LOW")
+        }
+    }
 
     /**
      * 指定されたオブジェクトクラス（ModBlocks等）の全フィールドをリフレクションで走査し、

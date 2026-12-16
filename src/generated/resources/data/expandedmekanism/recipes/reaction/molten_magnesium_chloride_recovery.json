@@ -1,0 +1,26 @@
+{
+  "type": "mekanism:reaction",
+  "duration": 100,
+  "energyRequired": 500,
+  "fluidInput": {
+    "amount": 200,
+    "fluid": "expandedmekanism:molten_magnesium_chloride"
+  },
+  "gasInput": {
+    "amount": 100,
+    "gas": "mekanism:oxygen"
+  },
+  "gasOutput": {
+    "amount": 200,
+    "gas": "mekanism:chlorine"
+  },
+  "itemInput": {
+    "ingredient": {
+      "tag": "minecraft:coals"
+    }
+  },
+  "itemOutput": {
+    "count": 2,
+    "item": "expandedmekanism:magnesium_dust"
+  }
+}

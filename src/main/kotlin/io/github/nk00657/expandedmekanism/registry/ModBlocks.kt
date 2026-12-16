@@ -5,12 +5,16 @@ import io.github.nk00657.expandedmekanism.ExpandedMekanism
 import io.github.nk00657.expandedmekanism.common.block.AirDuctBlock
 import io.github.nk00657.expandedmekanism.common.block.AirVentBlock
 import io.github.nk00657.expandedmekanism.common.resource.OreResource
+import io.github.nk00657.expandedmekanism.common.tile.machine.ChlorinationReactorBlockEntity
 import io.github.nk00657.expandedmekanism.common.tile.machine.DistillationControllerBlockEntity
 import io.github.nk00657.expandedmekanism.common.tile.machine.KeroseneHeaterBlockEntity
+import io.github.nk00657.expandedmekanism.common.tile.machine.MeltingFurnaceBlockEntity
 import io.github.nk00657.expandedmekanism.common.tile.machine.OilPumpJackBlockEntity
 // ADDED: 重合反応槽ブロック登録のためPolymerizerBlockEntityをインポート
 import io.github.nk00657.expandedmekanism.common.tile.machine.PolymerizerBlockEntity
+import io.github.nk00657.expandedmekanism.common.tile.machine.ReductionFurnaceBlockEntity
 import io.github.nk00657.expandedmekanism.common.tile.machine.ThermalCrackerBlockEntity
+import io.github.nk00657.expandedmekanism.common.tile.machine.VacuumArcFurnaceBlockEntity
 import io.github.nk00657.expandedmekanism.dategen.Translation
 import mekanism.common.block.prefab.BlockBase
 import mekanism.common.block.prefab.BlockTile
@@ -108,6 +112,79 @@ object ModBlocks {
                 // 5.0f: 破壊時間(硬さ), 16.0f: 爆破耐性
                 BlockTile.BlockTileModel(ModBlockTypes.POLYMERIZER) { props ->
                     props.strength(5.0f, 16.0f).requiresCorrectToolForDrops()
+                }
+            },
+            ::ItemBlockMachine
+        )
+
+    // ADDED: V2チタン精錬ライン用4機械（塩化反応炉・溶融炉・還元炉・真空アーク溶解炉）を登録
+    @Translation(
+        ja = "塩化反応炉",
+        en = "Chlorination Reactor",
+        descJa = "鉱石や粉と炭素源を高温下で塩素と反応させ、粗四塩化チタンガスを合成する反応炉。",
+        descEn = "Reacts ores or dusts with carbon and chlorine gas at high temperatures to synthesize crude titanium tetrachloride."
+    )
+    val CHLORINATION_REACTOR: BlockRegistryObject<BlockTile.BlockTileModel<ChlorinationReactorBlockEntity, BlockTypeTile<ChlorinationReactorBlockEntity>>, ItemBlockMachine> =
+        BLOCKS.register(
+            "chlorination_reactor",
+            {
+                // 5.0f: 破壊時間(硬さ), 16.0f: 爆破耐性
+                BlockTile.BlockTileModel(ModBlockTypes.CHLORINATION_REACTOR) { props ->
+                    props.strength(5.0f, 16.0f).requiresCorrectToolForDrops()
+                }
+            },
+            ::ItemBlockMachine
+        )
+
+    @Translation(
+        ja = "溶融炉",
+        en = "Melting Furnace",
+        descJa = "金属インゴットや粉などの固体を高熱で融解し、溶融流体へ変換する汎用高温融解炉。",
+        descEn = "A versatile high-temperature furnace that melts solid ingots and dusts into molten fluids."
+    )
+    val MELTING_FURNACE: BlockRegistryObject<BlockTile.BlockTileModel<MeltingFurnaceBlockEntity, BlockTypeTile<MeltingFurnaceBlockEntity>>, ItemBlockMachine> =
+        BLOCKS.register(
+            "melting_furnace",
+            {
+                // 5.0f: 破壊時間(硬さ), 16.0f: 爆破耐性
+                BlockTile.BlockTileModel(ModBlockTypes.MELTING_FURNACE) { props ->
+                    props.strength(5.0f, 16.0f).requiresCorrectToolForDrops()
+                }
+            },
+            ::ItemBlockMachine
+        )
+
+    @Translation(
+        ja = "還元炉",
+        en = "Reduction Furnace",
+        descJa = "ガスと溶融流体を高温・電力下で還元反応させ、高純度金属と副生塩を分離生成する汎用還元炉。",
+        descEn = "A versatile chemical reduction furnace reacting gases with molten fluids under heat and power."
+    )
+    val REDUCTION_FURNACE: BlockRegistryObject<BlockTile.BlockTileModel<ReductionFurnaceBlockEntity, BlockTypeTile<ReductionFurnaceBlockEntity>>, ItemBlockMachine> =
+        BLOCKS.register(
+            "reduction_furnace",
+            {
+                // 5.0f: 破壊時間(硬さ), 16.0f: 爆破耐性
+                BlockTile.BlockTileModel(ModBlockTypes.REDUCTION_FURNACE) { props ->
+                    props.strength(5.0f, 16.0f).requiresCorrectToolForDrops()
+                }
+            },
+            ::ItemBlockMachine
+        )
+
+    @Translation(
+        ja = "真空アーク溶解炉",
+        en = "Vacuum Arc Furnace",
+        descJa = "空気ダクトで高真空状態まで排気し、超高温と大電力アークでスポンジチタン等を溶解精錬する炉。",
+        descEn = "Requires air-duct evacuation to high vacuum and extreme heat with arc power to melt sponge titanium into ingots."
+    )
+    val VACUUM_ARC_FURNACE: BlockRegistryObject<BlockTile.BlockTileModel<VacuumArcFurnaceBlockEntity, BlockTypeTile<VacuumArcFurnaceBlockEntity>>, ItemBlockMachine> =
+        BLOCKS.register(
+            "vacuum_arc_furnace",
+            {
+                // 5.5f: 大型真空炉の破壊時間(硬さ), 18.0f: 爆破耐性
+                BlockTile.BlockTileModel(ModBlockTypes.VACUUM_ARC_FURNACE) { props ->
+                    props.strength(5.5f, 18.0f).requiresCorrectToolForDrops()
                 }
             },
             ::ItemBlockMachine

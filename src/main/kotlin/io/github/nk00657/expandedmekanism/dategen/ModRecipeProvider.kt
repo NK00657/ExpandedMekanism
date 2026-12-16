@@ -17,10 +17,15 @@ import mekanism.api.datagen.recipe.builder.ItemStackChemicalToItemStackRecipeBui
 import mekanism.api.datagen.recipe.builder.ItemStackToItemStackRecipeBuilder
 import mekanism.api.datagen.recipe.builder.PressurizedReactionRecipeBuilder
 import mekanism.api.datagen.recipe.builder.RotaryRecipeBuilder
+import mekanism.api.math.FloatingLong
 import mekanism.api.recipes.ingredients.creator.IngredientCreatorAccess
 // ADDED: 重合レシピのETHENE参照と鋼鉄インゴットタグ参照のためMekanismGases/MekanismTagsをインポート
+import mekanism.common.registries.MekanismBlocks
 import mekanism.common.registries.MekanismGases
+import mekanism.common.registries.MekanismItems
 import mekanism.common.tags.MekanismTags
+import net.minecraft.world.level.block.Blocks
+import net.minecraftforge.common.Tags
 import net.minecraft.data.PackOutput
 import net.minecraft.data.recipes.FinishedRecipe
 // ADDED: 作業台クラフトレシピ生成のためRecipeCategoryとShapedRecipeBuilderをインポート
@@ -52,6 +57,9 @@ class ModRecipeProvider(
         buildOreSmeltingAndCraftingRecipes(consumer)
         buildOreProcessingRecipes(consumer)
         buildKrollPrecursorRecipes(consumer)
+        // ADDED: V2チタン精錬ライン（塩化・蒸留・溶融・還元・真空アーク・凝縮・回収・機械クラフト）を追加
+        buildTitaniumLineRecipes(consumer)
+        buildMachineCraftingRecipes(consumer)
     }
 
     // ADDED: 蒸留塔（Distillation Controller）向けの標準分留・高温コークス化レシピを生成
@@ -80,6 +88,19 @@ class ModRecipeProvider(
             itemOutput = ItemStack(petroleumCoke, 1),
             minTemperature = 700.0
         ).build(consumer, ResourceLocation(ExpandedMekanism.MOD_ID, "distillation/crude_oil_coke"))
+
+        // ADDED: 液体粗四塩化チタンの蒸留精製レシピ（液体精製四塩化チタン＋精製不純物スラグ）
+        // 100: 粗TiCl4消費量(mB), 90: 精製TiCl4生成量(mB), 1: 精製不純物スラグ副生数
+        // 420.0: TiCl4の沸点(409.5K)をわずかに上回る蒸留温度(K), 40.0: 消費熱量(J)
+        DistillationRecipeBuilder.distilling(
+            input = IngredientCreatorAccess.fluid().from(ModFluids.LIQUID_CRUDE_TITANIUM_TETRACHLORIDE.stillFluid, 100),
+            fluidOutputs = listOf(
+                FluidStack(ModFluids.LIQUID_PURIFIED_TITANIUM_TETRACHLORIDE.stillFluid, 90)
+            ),
+            itemOutput = ItemStack(ModItems.IMPURITY_SLAG.get(), 1),
+            minTemperature = 420.0,
+            heatConsumption = 40.0
+        ).build(consumer, ResourceLocation(ExpandedMekanism.MOD_ID, "distillation/crude_titanium_tetrachloride"))
     }
 
     private fun buildThermalCrackingRecipes(consumer: Consumer<FinishedRecipe>){
@@ -112,6 +133,21 @@ class ModRecipeProvider(
             ModGases.GASOLINE.getStack(1),
             FluidStack(ModFluids.GASOLINE.stillFluid, 1)
         ).build(consumer, ResourceLocation(ExpandedMekanism.MOD_ID, "rotary/gasoline"))
+
+        // ADDED: 粗四塩化チタンおよび精製四塩化チタンのガス ⇄ 液体 双方向変換レシピ
+        RotaryRecipeBuilder.rotary(
+            IngredientCreatorAccess.fluid().from(ModFluids.LIQUID_CRUDE_TITANIUM_TETRACHLORIDE.stillFluid, 1),
+            IngredientCreatorAccess.gas().from(ModGases.CRUDE_TITANIUM_TETRACHLORIDE.get(), 1),
+            ModGases.CRUDE_TITANIUM_TETRACHLORIDE.getStack(1),
+            FluidStack(ModFluids.LIQUID_CRUDE_TITANIUM_TETRACHLORIDE.stillFluid, 1)
+        ).build(consumer, ResourceLocation(ExpandedMekanism.MOD_ID, "rotary/crude_titanium_tetrachloride"))
+
+        RotaryRecipeBuilder.rotary(
+            IngredientCreatorAccess.fluid().from(ModFluids.LIQUID_PURIFIED_TITANIUM_TETRACHLORIDE.stillFluid, 1),
+            IngredientCreatorAccess.gas().from(ModGases.PURIFIED_TITANIUM_TETRACHLORIDE.get(), 1),
+            ModGases.PURIFIED_TITANIUM_TETRACHLORIDE.getStack(1),
+            FluidStack(ModFluids.LIQUID_PURIFIED_TITANIUM_TETRACHLORIDE.stillFluid, 1)
+        ).build(consumer, ResourceLocation(ExpandedMekanism.MOD_ID, "rotary/purified_titanium_tetrachloride"))
     }
 
     // ADDED: 重合反応槽（Polymerizer）用の初期レシピ3種を生成
@@ -426,5 +462,197 @@ class ModRecipeProvider(
             ItemStack(magnesiumDust, 1),
             MekanismGases.CHLORINE.getStack(200L)
         ).build(consumer, ResourceLocation(ExpandedMekanism.MOD_ID, "reaction/magnesium_chloride_recovery"))
+
+        // ADDED: 溶融塩化マグネシウムからマグネシウム粉と塩素ガスを直接還元回収するクローズドループPRCレシピ
+        // 200: 溶融MgCl2消費量(mB), 100: 酸素消費量(mB)および反応時間(tick), 2: マグネシウム粉回収数, 200: 塩素ガス回収量(mB)
+        PressurizedReactionRecipeBuilder.reaction(
+            IngredientCreatorAccess.item().from(ItemTags.COALS, 1),
+            IngredientCreatorAccess.fluid().from(ModFluids.MOLTEN_MAGNESIUM_CHLORIDE.stillFluid, 200),
+            IngredientCreatorAccess.gas().from(MekanismGases.OXYGEN.get(), 100L),
+            100,
+            ItemStack(magnesiumDust, 2),
+            MekanismGases.CHLORINE.getStack(200L)
+        ).energyRequired(FloatingLong.createConst(500.0))
+            .build(consumer, ResourceLocation(ExpandedMekanism.MOD_ID, "reaction/molten_magnesium_chloride_recovery"))
+
+        // ADDED: 塩水（Brine）＋塩からマグネシウム粉と塩素ガスを抽出する入手ルートPRCレシピ
+        // 200: 塩水消費量(mB), 100: 水素消費量(mB)および反応時間(tick), 1: マグネシウム粉生成数, 100: 塩素ガス副生量(mB)
+        PressurizedReactionRecipeBuilder.reaction(
+            IngredientCreatorAccess.item().from(MekanismItems.SALT.get(), 1),
+            IngredientCreatorAccess.fluid().from(MekanismTags.Fluids.BRINE, 200),
+            IngredientCreatorAccess.gas().from(MekanismGases.HYDROGEN.get(), 100L),
+            100,
+            ItemStack(magnesiumDust, 1),
+            MekanismGases.CHLORINE.getStack(100L)
+        ).energyRequired(FloatingLong.createConst(300.0))
+            .build(consumer, ResourceLocation(ExpandedMekanism.MOD_ID, "reaction/magnesium_from_brine"))
+    }
+
+    // ADDED: V2チタン精錬ライン（塩化反応炉・溶融炉・還元炉・真空アーク溶解炉）のレシピを一括生成
+    private fun buildTitaniumLineRecipes(consumer: Consumer<FinishedRecipe>) {
+        val itemCreator = IngredientCreatorAccess.item()
+        val fluidCreator = IngredientCreatorAccess.fluid()
+        val gasCreator = IngredientCreatorAccess.gas()
+
+        val petroleumCoke = ModItems.PETROLEUM_COKE?.get()
+            ?: error("PETROLEUM_COKE item is not registered.")
+        // 炭素源として石炭・木炭タグまたは石油コークスを受け入れる
+        val carbonSource = itemCreator.createMulti(
+            itemCreator.from(ItemTags.COALS, 1),
+            itemCreator.from(petroleumCoke, 1)
+        )
+
+        // 1. 塩化反応炉（チタン粉・チタン原石 ＋ 炭素源 ＋ 塩素 → 粗四塩化チタンガス ＋ 一酸化炭素）
+        // 200: 塩素消費・粗TiCl4生成・CO副生量(mB), 900.0/950.0: 必要反応温度(K), 60/80: 基本処理時間(tick)
+        ChlorinationRecipeBuilder.chlorinating(
+            mainInput = itemCreator.from(OreResource.TITANIUM.dustTag, 1),
+            extraInput = carbonSource,
+            gasInput = gasCreator.from(MekanismGases.CHLORINE.get(), 200L),
+            mainGasOutput = ModGases.CRUDE_TITANIUM_TETRACHLORIDE.getStack(200L),
+            byproductGasOutput = ModGases.CARBON_MONOXIDE.getStack(200L),
+            minTemperature = 900.0,
+            heatConsumption = 100.0,
+            duration = 60
+        ).build(consumer, ResourceLocation(ExpandedMekanism.MOD_ID, "chlorinating/crude_ticl4_from_dust"))
+
+        ChlorinationRecipeBuilder.chlorinating(
+            mainInput = itemCreator.from(OreResource.TITANIUM.rawMaterialTag, 1),
+            extraInput = carbonSource,
+            gasInput = gasCreator.from(MekanismGases.CHLORINE.get(), 200L),
+            mainGasOutput = ModGases.CRUDE_TITANIUM_TETRACHLORIDE.getStack(200L),
+            byproductGasOutput = ModGases.CARBON_MONOXIDE.getStack(200L),
+            minTemperature = 950.0,
+            heatConsumption = 120.0,
+            duration = 80
+        ).build(consumer, ResourceLocation(ExpandedMekanism.MOD_ID, "chlorinating/crude_ticl4_from_raw"))
+
+        // 2. 溶融炉（マグネシウムインゴット/粉 → 溶融マグネシウム、塩化マグネシウム粉 → 溶融塩化マグネシウム）
+        // 100: 1個あたりの溶融流体生成量(mB), 923.0/987.0: マグネシウム(923K)/塩化マグネシウム(987K)の融点基準
+        MeltingRecipeBuilder.melting(
+            input = itemCreator.from(OreResource.MAGNESIUM.ingotTag, 1),
+            output = FluidStack(ModFluids.MOLTEN_MAGNESIUM.stillFluid, 100),
+            minTemperature = 923.0,
+            heatConsumption = 100.0,
+            duration = 40
+        ).build(consumer, ResourceLocation(ExpandedMekanism.MOD_ID, "melting/molten_magnesium_from_ingot"))
+
+        MeltingRecipeBuilder.melting(
+            input = itemCreator.from(OreResource.MAGNESIUM.dustTag, 1),
+            output = FluidStack(ModFluids.MOLTEN_MAGNESIUM.stillFluid, 100),
+            minTemperature = 923.0,
+            heatConsumption = 90.0,
+            duration = 30
+        ).build(consumer, ResourceLocation(ExpandedMekanism.MOD_ID, "melting/molten_magnesium_from_dust"))
+
+        MeltingRecipeBuilder.melting(
+            input = itemCreator.from(ModItems.MAGNESIUM_CHLORIDE_DUST.get(), 1),
+            output = FluidStack(ModFluids.MOLTEN_MAGNESIUM_CHLORIDE.stillFluid, 100),
+            minTemperature = 987.0,
+            heatConsumption = 110.0,
+            duration = 40
+        ).build(consumer, ResourceLocation(ExpandedMekanism.MOD_ID, "melting/molten_magnesium_chloride"))
+
+        // 3. 還元炉（クロール法：精製四塩化チタンガス 200mB ＋ 溶融マグネシウム 200mB → スポンジチタン 1 ＋ 溶融塩化マグネシウム 200mB）
+        // 800.0: クロール法還元温度(K), 100: 処理所要時間(5秒)
+        ReductionRecipeBuilder.reducing(
+            gasInput = gasCreator.from(ModGases.PURIFIED_TITANIUM_TETRACHLORIDE.get(), 200L),
+            fluidInput = fluidCreator.from(ModFluids.MOLTEN_MAGNESIUM.stillFluid, 200),
+            itemOutput = ItemStack(ModItems.SPONGE_TITANIUM.get(), 1),
+            fluidOutput = FluidStack(ModFluids.MOLTEN_MAGNESIUM_CHLORIDE.stillFluid, 200),
+            minTemperature = 800.0,
+            heatConsumption = 50.0,
+            duration = 100
+        ).build(consumer, ResourceLocation(ExpandedMekanism.MOD_ID, "reduction/sponge_titanium"))
+
+        // 4. 真空アーク溶解炉（スポンジチタン → チタンインゴット）
+        // 1600.0: 真空アーク溶解温度(K), 50L: 許容空気残量上限(mB), 200.0: 消費熱量(J), 120: 基本精錬時間(6秒)
+        val titaniumIngot = ModItems.INGOTS.getValue(OreResource.TITANIUM).get()
+        VacuumArcRecipeBuilder.vacuumArc(
+            input = itemCreator.from(ModItems.SPONGE_TITANIUM.get(), 1),
+            output = ItemStack(titaniumIngot, 1),
+            minTemperature = 1600.0,
+            maxAir = 50L,
+            heatConsumption = 200.0,
+            duration = 120
+        ).build(consumer, ResourceLocation(ExpandedMekanism.MOD_ID, "vacuum_arc_melting/titanium_ingot"))
+    }
+
+    // ADDED: V2新規機械4種および空気ダクト・排気ベントの作業台クラフトレシピを生成
+    private fun buildMachineCraftingRecipes(consumer: Consumer<FinishedRecipe>) {
+        // 空気ダクト x8
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModBlocks.AIR_DUCT.asItem(), 8)
+            .pattern(" S ")
+            .pattern("PBP")
+            .pattern(" S ")
+            .define('S', MekanismTags.Items.INGOTS_STEEL)
+            .define('P', ModItems.HIGH_PRESSURE_PACKING.get())
+            .define('B', Blocks.IRON_BARS)
+            .unlockedBy("has_high_pressure_packing", has(ModItems.HIGH_PRESSURE_PACKING.get()))
+            .save(consumer, ResourceLocation(ExpandedMekanism.MOD_ID, "crafting/air_duct"))
+
+        // 排気ベント x1
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModBlocks.AIR_VENT.asItem(), 1)
+            .pattern("SBS")
+            .pattern("BCB")
+            .pattern("SBS")
+            .define('S', MekanismTags.Items.INGOTS_STEEL)
+            .define('B', Blocks.IRON_BARS)
+            .define('C', MekanismBlocks.STEEL_CASING.asItem())
+            .unlockedBy("has_air_duct", has(ModBlocks.AIR_DUCT.asItem()))
+            .save(consumer, ResourceLocation(ExpandedMekanism.MOD_ID, "crafting/air_vent"))
+
+        // 塩化反応炉 x1
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModBlocks.CHLORINATION_REACTOR.asItem(), 1)
+            .pattern("ACA")
+            .pattern("IHI")
+            .pattern("ASA")
+            .define('A', MekanismTags.Items.ALLOYS_INFUSED)
+            .define('C', MekanismTags.Items.CIRCUITS_ADVANCED)
+            .define('I', ModItems.THERMAL_INSULATION.get())
+            .define('H', MekanismBlocks.STEEL_CASING.asItem())
+            .define('S', MekanismTags.Items.INGOTS_STEEL)
+            .unlockedBy("has_thermal_insulation", has(ModItems.THERMAL_INSULATION.get()))
+            .save(consumer, ResourceLocation(ExpandedMekanism.MOD_ID, "crafting/chlorination_reactor"))
+
+        // 溶融炉 x1
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModBlocks.MELTING_FURNACE.asItem(), 1)
+            .pattern("IBI")
+            .pattern("SCS")
+            .pattern("IAI")
+            .define('I', ModItems.THERMAL_INSULATION.get())
+            .define('B', Blocks.BLAST_FURNACE)
+            .define('S', MekanismTags.Items.INGOTS_STEEL)
+            .define('C', MekanismBlocks.STEEL_CASING.asItem())
+            .define('A', MekanismTags.Items.CIRCUITS_BASIC)
+            .unlockedBy("has_thermal_insulation", has(ModItems.THERMAL_INSULATION.get()))
+            .save(consumer, ResourceLocation(ExpandedMekanism.MOD_ID, "crafting/melting_furnace"))
+
+        // 還元炉 x1
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModBlocks.REDUCTION_FURNACE.asItem(), 1)
+            .pattern("PCP")
+            .pattern("AHA")
+            .pattern("ISI")
+            .define('P', ModItems.HIGH_PRESSURE_PACKING.get())
+            .define('C', MekanismTags.Items.CIRCUITS_ELITE)
+            .define('A', MekanismTags.Items.ALLOYS_REINFORCED)
+            .define('H', MekanismBlocks.STEEL_CASING.asItem())
+            .define('I', ModItems.THERMAL_INSULATION.get())
+            .define('S', MekanismTags.Items.INGOTS_STEEL)
+            .unlockedBy("has_high_pressure_packing", has(ModItems.HIGH_PRESSURE_PACKING.get()))
+            .save(consumer, ResourceLocation(ExpandedMekanism.MOD_ID, "crafting/reduction_furnace"))
+
+        // 真空アーク溶解炉 x1
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModBlocks.VACUUM_ARC_FURNACE.asItem(), 1)
+            .pattern("ECE")
+            .pattern("PHP")
+            .pattern("ITI")
+            .define('E', MekanismTags.Items.ALLOYS_ATOMIC)
+            .define('C', MekanismTags.Items.CIRCUITS_ULTIMATE)
+            .define('P', ModItems.HIGH_PRESSURE_PACKING.get())
+            .define('H', MekanismBlocks.STEEL_CASING.asItem())
+            .define('I', ModItems.THERMAL_INSULATION.get())
+            .define('T', ModBlocks.AIR_DUCT.asItem())
+            .unlockedBy("has_sponge_titanium", has(ModItems.SPONGE_TITANIUM.get()))
+            .save(consumer, ResourceLocation(ExpandedMekanism.MOD_ID, "crafting/vacuum_arc_furnace"))
     }
 }

@@ -1,0 +1,19 @@
+{
+  "type": "mekanism:rotary",
+  "fluidInput": {
+    "amount": 1,
+    "fluid": "expandedmekanism:liquid_purified_titanium_tetrachloride"
+  },
+  "fluidOutput": {
+    "amount": 1,
+    "fluid": "expandedmekanism:liquid_purified_titanium_tetrachloride"
+  },
+  "gasInput": {
+    "amount": 1,
+    "gas": "expandedmekanism:purified_titanium_tetrachloride"
+  },
+  "gasOutput": {
+    "amount": 1,
+    "gas": "expandedmekanism:purified_titanium_tetrachloride"
+  }
+}

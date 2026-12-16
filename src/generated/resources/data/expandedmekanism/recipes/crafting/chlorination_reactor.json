@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "tag": "mekanism:alloys/infused"
+    },
+    "C": {
+      "tag": "forge:circuits/advanced"
+    },
+    "H": {
+      "item": "mekanism:steel_casing"
+    },
+    "I": {
+      "item": "expandedmekanism:thermal_insulation"
+    },
+    "S": {
+      "tag": "forge:ingots/steel"
+    }
+  },
+  "pattern": [
+    "ACA",
+    "IHI",
+    "ASA"
+  ],
+  "result": {
+    "item": "expandedmekanism:chlorination_reactor"
+  },
+  "show_notification": true
+}

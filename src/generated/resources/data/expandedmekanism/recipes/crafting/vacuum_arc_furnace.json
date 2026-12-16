@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "tag": "forge:circuits/ultimate"
+    },
+    "E": {
+      "tag": "mekanism:alloys/atomic"
+    },
+    "H": {
+      "item": "mekanism:steel_casing"
+    },
+    "I": {
+      "item": "expandedmekanism:thermal_insulation"
+    },
+    "P": {
+      "item": "expandedmekanism:high_pressure_packing"
+    },
+    "T": {
+      "item": "expandedmekanism:air_duct"
+    }
+  },
+  "pattern": [
+    "ECE",
+    "PHP",
+    "ITI"
+  ],
+  "result": {
+    "item": "expandedmekanism:vacuum_arc_furnace"
+  },
+  "show_notification": true
+}

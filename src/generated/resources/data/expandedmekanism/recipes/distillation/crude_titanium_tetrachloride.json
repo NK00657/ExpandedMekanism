@@ -1,0 +1,18 @@
+{
+  "type": "expandedmekanism:distillation",
+  "fluidOutputs": [
+    {
+      "amount": 90,
+      "fluid": "expandedmekanism:liquid_purified_titanium_tetrachloride"
+    }
+  ],
+  "heatConsumption": 40.0,
+  "input": {
+    "amount": 100,
+    "fluid": "expandedmekanism:liquid_crude_titanium_tetrachloride"
+  },
+  "itemOutput": {
+    "item": "expandedmekanism:impurity_slag"
+  },
+  "minTemperature": 420.0
+}

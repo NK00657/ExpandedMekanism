@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "minecraft:iron_bars"
+    },
+    "P": {
+      "item": "expandedmekanism:high_pressure_packing"
+    },
+    "S": {
+      "tag": "forge:ingots/steel"
+    }
+  },
+  "pattern": [
+    " S ",
+    "PBP",
+    " S "
+  ],
+  "result": {
+    "count": 8,
+    "item": "expandedmekanism:air_duct"
+  },
+  "show_notification": true
+}

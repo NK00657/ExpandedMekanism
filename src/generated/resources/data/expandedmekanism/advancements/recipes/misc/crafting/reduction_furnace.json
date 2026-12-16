@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_high_pressure_packing": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "expandedmekanism:high_pressure_packing"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "expandedmekanism:crafting/reduction_furnace"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_high_pressure_packing",
+      "has_the_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "expandedmekanism:crafting/reduction_furnace"
+    ]
+  },
+  "sends_telemetry_event": false
+}

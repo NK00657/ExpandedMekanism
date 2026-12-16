@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "tag": "forge:circuits/basic"
+    },
+    "B": {
+      "item": "minecraft:blast_furnace"
+    },
+    "C": {
+      "item": "mekanism:steel_casing"
+    },
+    "I": {
+      "item": "expandedmekanism:thermal_insulation"
+    },
+    "S": {
+      "tag": "forge:ingots/steel"
+    }
+  },
+  "pattern": [
+    "IBI",
+    "SCS",
+    "IAI"
+  ],
+  "result": {
+    "item": "expandedmekanism:melting_furnace"
+  },
+  "show_notification": true
+}

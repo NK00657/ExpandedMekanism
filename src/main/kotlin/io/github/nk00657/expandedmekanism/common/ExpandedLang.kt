@@ -28,7 +28,12 @@ enum class ExpandedLang(
     // ADDED: 不安定ガス（UnstableGasAttribute）のツールチップ表示用翻訳キー
     CHEMICAL_ATTRIBUTE_UNSTABLE("chemical_attribute", "unstable"),
     CHEMICAL_ATTRIBUTE_UNSTABLE_BYPRODUCT("chemical_attribute", "unstable.byproduct"),
-    CHEMICAL_ATTRIBUTE_UNSTABLE_HEAT("chemical_attribute", "unstable.heat");
+    CHEMICAL_ATTRIBUTE_UNSTABLE_HEAT("chemical_attribute", "unstable.heat"),
+    // ADDED: 真空アーク溶解炉のGUIおよびJEIカテゴリ用翻訳キー
+    JEI_MAX_AIR("jei", "max_air"),
+    GUI_VACUUM_AIR("gui", "vacuum.air"),
+    GUI_VACUUM_STATUS_OK("gui", "vacuum.status_ok"),
+    GUI_VACUUM_STATUS_HIGH("gui", "vacuum.status_high");
     //DESCRIPTION_DISTILLATION_CONTROLLER("description","distillation_controller");
 
 

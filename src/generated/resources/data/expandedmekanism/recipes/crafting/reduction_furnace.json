@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "tag": "mekanism:alloys/reinforced"
+    },
+    "C": {
+      "tag": "forge:circuits/elite"
+    },
+    "H": {
+      "item": "mekanism:steel_casing"
+    },
+    "I": {
+      "item": "expandedmekanism:thermal_insulation"
+    },
+    "P": {
+      "item": "expandedmekanism:high_pressure_packing"
+    },
+    "S": {
+      "tag": "forge:ingots/steel"
+    }
+  },
+  "pattern": [
+    "PCP",
+    "AHA",
+    "ISI"
+  ],
+  "result": {
+    "item": "expandedmekanism:reduction_furnace"
+  },
+  "show_notification": true
+}

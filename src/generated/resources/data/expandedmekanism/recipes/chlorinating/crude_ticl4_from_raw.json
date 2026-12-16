@@ -1,0 +1,35 @@
+{
+  "type": "expandedmekanism:chlorinating",
+  "duration": 80,
+  "extraInput": [
+    {
+      "ingredient": {
+        "tag": "minecraft:coals"
+      }
+    },
+    {
+      "ingredient": {
+        "item": "expandedmekanism:petroleum_coke"
+      }
+    }
+  ],
+  "gasInput": {
+    "amount": 200,
+    "gas": "mekanism:chlorine"
+  },
+  "heatConsumption": 120.0,
+  "leftGasOutput": {
+    "amount": 200,
+    "gas": "expandedmekanism:crude_titanium_tetrachloride"
+  },
+  "mainInput": {
+    "ingredient": {
+      "tag": "forge:raw_materials/titanium"
+    }
+  },
+  "minTemperature": 950.0,
+  "rightGasOutput": {
+    "amount": 200,
+    "gas": "expandedmekanism:carbon_monoxide"
+  }
+}

@@ -50,6 +50,12 @@ object ModItems {
         Item(Item.Properties())
     }
 
+    // ADDED: 粗四塩化チタンの蒸留精製で分離される不純物スラグ
+    @Translation(ja = "精製不純物スラグ", en = "Impurity Slag")
+    val IMPURITY_SLAG: RegistryObject<Item> = ITEMS.register("impurity_slag") {
+        Item(Item.Properties())
+    }
+
     // ADDED: 5種鉱石共通の8アイテム群をOreResource走査で一括登録（計40アイテム）
     val RAW_ORES: Map<OreResource, RegistryObject<Item>> = registerPerOre { "raw_${it.registryName}" }
     val INGOTS: Map<OreResource, RegistryObject<Item>> = registerPerOre { "${it.registryName}_ingot" }

@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_sponge_titanium": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "expandedmekanism:sponge_titanium"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "expandedmekanism:crafting/vacuum_arc_furnace"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_sponge_titanium",
+      "has_the_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "expandedmekanism:crafting/vacuum_arc_furnace"
+    ]
+  },
+  "sends_telemetry_event": false
+}

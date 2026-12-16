@@ -129,6 +129,80 @@ object ModFluids {
         }
     )
 
+    // ADDED: 粗四塩化チタンガスの凝縮液（蒸留塔への供給流体）
+    @Translation(ja = "液体粗四塩化チタン", en = "Liquid Crude Titanium Tetrachloride")
+    val LIQUID_CRUDE_TITANIUM_TETRACHLORIDE = FLUIDS.register(
+        "liquid_crude_titanium_tetrachloride",
+        { properties ->
+            properties
+                // 1750: 不純物を含む粗TiCl4の密度、1050: やや粘性の高い液体設定
+                .density(1750)
+                .viscosity(1050)
+                .sound(SoundActions.BUCKET_FILL, SoundEvents.BUCKET_FILL)
+                .sound(SoundActions.BUCKET_EMPTY, SoundEvents.BUCKET_EMPTY)
+        },
+        { renderProperties ->
+            // 0xFFE2D07A: 粗四塩化チタンの黄褐色ティント（ARGB形式）
+            renderProperties.tint(0xFFE2D07A.toInt())
+        }
+    )
+
+    // ADDED: 蒸留塔による精製後の液体精製四塩化チタン
+    @Translation(ja = "液体精製四塩化チタン", en = "Liquid Purified Titanium Tetrachloride")
+    val LIQUID_PURIFIED_TITANIUM_TETRACHLORIDE = FLUIDS.register(
+        "liquid_purified_titanium_tetrachloride",
+        { properties ->
+            properties
+                // 1730: 純粋TiCl4の密度約1.73g/cm3、950: 精製後の低粘度設定
+                .density(1730)
+                .viscosity(950)
+                .sound(SoundActions.BUCKET_FILL, SoundEvents.BUCKET_FILL)
+                .sound(SoundActions.BUCKET_EMPTY, SoundEvents.BUCKET_EMPTY)
+        },
+        { renderProperties ->
+            // 0xFFFAF0B0: 精製四塩化チタンの淡黄色ティント（ARGB形式）
+            renderProperties.tint(0xFFFAF0B0.toInt())
+        }
+    )
+
+    // ADDED: 溶融炉で生成し、還元炉のクロール法還元剤として使用する溶融マグネシウム
+    @Translation(ja = "溶融マグネシウム", en = "Molten Magnesium")
+    val MOLTEN_MAGNESIUM = FLUIDS.register(
+        "molten_magnesium",
+        { properties ->
+            properties
+                // 1580: 溶融マグネシウムの実測密度約1.58g/cm3、1200: 溶融金属の粘度、923: 融点付近の温度(K)
+                .density(1580)
+                .viscosity(1200)
+                .temperature(923)
+                .sound(SoundActions.BUCKET_FILL, SoundEvents.BUCKET_FILL_LAVA)
+                .sound(SoundActions.BUCKET_EMPTY, SoundEvents.BUCKET_EMPTY_LAVA)
+        },
+        { renderProperties ->
+            // 0xFFDCE4F0: 白熱した溶融マグネシウムの銀白色ティント（ARGB形式）
+            renderProperties.tint(0xFFDCE4F0.toInt())
+        }
+    )
+
+    // ADDED: 還元炉でのクロール法反応で副生し、回収工程へ送る溶融塩化マグネシウム
+    @Translation(ja = "溶融塩化マグネシウム", en = "Molten Magnesium Chloride")
+    val MOLTEN_MAGNESIUM_CHLORIDE = FLUIDS.register(
+        "molten_magnesium_chloride",
+        { properties ->
+            properties
+                // 1680: 溶融塩化マグネシウム(MgCl2)の密度約1.68g/cm3、1400: 溶融塩の粘度、987: 融点付近の温度(K)
+                .density(1680)
+                .viscosity(1400)
+                .temperature(987)
+                .sound(SoundActions.BUCKET_FILL, SoundEvents.BUCKET_FILL_LAVA)
+                .sound(SoundActions.BUCKET_EMPTY, SoundEvents.BUCKET_EMPTY_LAVA)
+        },
+        { renderProperties ->
+            // 0xFFE6EAD8: 溶融塩化マグネシウムの乳白色ティント（ARGB形式）
+            renderProperties.tint(0xFFE6EAD8.toInt())
+        }
+    )
+
     fun register(bus: IEventBus) {
         FLUIDS.register(bus)
     }

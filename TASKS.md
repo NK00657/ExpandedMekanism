@@ -1,25 +1,50 @@
-# タスク：V2 不安定中間体システム「Tick減衰ガス（UnstableGas）」の実装
+# タスク：V2 チタン精錬ライン（クロール法＋蒸留精製＋真空アーク溶解）の実装
 
 ## 目的
-AE2（ME倉庫）やRS（Refined Storage）のスタック割れ・NBT汚染を引き起こさないよう、NBTを一切使わずに「タンク内に溜め込むほど毎Tick減衰・分解する不安定ガス」の共通コンポーネントを実装し、V2チタン精錬（四塩化チタン）および以降の素粒子・反物質工程の基盤とする。
+V1の蒸留塔（DistillationController）および新設の汎用機械（溶融炉・還元炉）・専用機械（塩化反応炉・真空アーク溶解炉）を組み合わせ、不安定ガス減衰（UnstableGasHandler）と真空配管（AirDuct）を活用したリアルなチタン精錬ラインを実装する。
 
 ## 実装要件
 
-### 1. 不安定ガス属性またはレジストリの定義
-- パッケージ：`io.github.nk00657.expandedmekanism.common.chemical`
-- 不安定ガスの定義クラス／レジストリ（例：`UnstableGasRegistry` または専用の `ChemicalAttribute` である `UnstableGasAttribute`）を作成する。
-- パラメータ設計：
-  - `baseDecayRate: Double`（基本減衰確率／Tickあたりの基準減衰係数）
-  - `byproductGas: Supplier<Gas>?`（減衰時に副生する廃ガス。不要な場合は `null`）
-  - `heatPerDecay: Double`（減衰1mBあたりに発生する廃熱量。不要な場合は `0.0`）
-- 初期登録ガス：
-  - `ModGases.TITANIUM_TETRACHLORIDE`（四塩化チタン：チタン精錬の最初の不安定中間体、淡黄色 `0xFFF4B8`）を登録し、減衰時の副産物として `ModGases.HYDROGEN_CHLORIDE`（塩化水素ガス、またはバニラMekanismの `MekanismGases.HYDROGEN_CHLORIDE`）を微量生成するように設定する。
+### 1. 新規物質・アイテムの登録
+- **ガス（`ModGases`）**:
+  - `crude_titanium_tetrachloride`（粗四塩化チタンガス）：不安定ガス（`UnstableGas`）として登録。減衰時に塩化水素ガスを副生。
+  - `purified_titanium_tetrachloride`（精製四塩化チタンガス）：不安定ガスとして登録（粗製よりやや減衰率が低い）。
+- **流体（`ModFluids`）**:
+  - `liquid_crude_titanium_tetrachloride`（液体粗四塩化チタン）
+  - `liquid_purified_titanium_tetrachloride`（液体精製四塩化チタン）
+  - `molten_magnesium`（溶融マグネシウム）
+  - `molten_magnesium_chloride`（溶融塩化マグネシウム / 副産物）
+- **アイテム（`ModItems`）**:
+  - `titanium_sponge`（スポンジチタン）
+  - `titanium_ingot` / `titanium_dust` / `titanium_nugget`（チタンインゴット類）
+  - `magnesium_ingot` / `magnesium_dust`（マグネシウム類 ※既存鉱石・塩水処理等から入手可能にする）
+  - `impurity_slag`（精製不純物スラグ：蒸留副産物）
 
-### 2. 汎用減衰コンポーネント（UnstableGasHandler）の実装
-- パッケージ：`io.github.nk00657.expandedmekanism.common.tile.component`
-- `ExpandedTileEntity`（または対象機械の `tickServer`）から1行で呼び出せる汎用ヘルパー／コンポーネント `UnstableGasHandler.tickDecay(...)` を実装する。
-- **減衰アルゴリズム（貯蔵率比例・NBTゼロ）**：
-  - 対象機械が保持する全 `IChemicalTank` を走査し、格納されている `Gas` が不安定ガス属性を持っているか判定する。
-  - タンク内の貯蔵率 `ratio = stored.toDouble() / capacity.toDouble()` を算出する。
-  - 貯蔵率が低い（パイプ直結で即座に次工程へ流れている）状態では減衰を極小に抑え、タンク内に大量に溜め込むほど急激に減衰するカーブ（例：`decayChance = baseDecayRate * (ratio * ratio)` または線形＋確率判定）で `shrinkStack` する。
-  - 減衰が発生した分だけ、設定された `byproductGas`（出力用廃ガスタンクがある場合）の追加、および `IHeatHandler` への廃熱加算を行う。
+### 2. 新規機械の実装（4種）
+1. **塩化反応炉（`chlorination_reactor` / `ChlorinationReactorBlockEntity`）**
+  - 入力：アイテム（鉱石/粉＋炭素源）＋ ガス（塩素）＋ 熱（`IHeatHandler`）
+  - 出力：ガス（粗四塩化チタンガス）＋ 副生ガス（一酸化炭素または廃ガス）
+  - 出力タンクに `UnstableGasHandler.tickDecay(...)` を適用すること。
+2. **溶融炉（`melting_furnace` / `MeltingFurnaceBlockEntity`）**
+  - 汎用的な高温融解機械。
+  - 入力：アイテム（マグネシウムインゴット等）＋ 熱（`IHeatHandler`）
+  - 出力：流体（溶融マグネシウム等）
+3. **還元炉（`reduction_furnace` / `ReductionFurnaceBlockEntity`）**
+  - 汎用的な化学還元機械（今後の他レシピにも拡張可能なカスタムJSONレシピタイプ `reduction` を定義）。
+  - 入力：ガス（精製四塩化チタンガス）＋ 流体（溶融マグネシウム）＋ 電力/熱
+  - 出力：アイテム（スポンジチタン）＋ 流体（溶融塩化マグネシウム）
+  - 入力ガスタンクに `UnstableGasHandler.tickDecay(...)` を適用すること。
+4. **真空アーク溶解炉（`vacuum_arc_furnace` / `VacuumArcFurnaceBlockEntity`）**
+  - 入力：アイテム（スポンジチタン）＋ 電力 ＋ 超高温熱（`IHeatHandler`）
+  - **真空条件**：内部空気タンク（容量例 `10,000 mB`、初期状態は満タンまたは徐々に大気が流入する設定）を持ち、`IAirDuctHandler` 経由でのみ排気可能とする（標準 `GAS_HANDLER` には非公開）。
+  - 空気残量が閾値（例：`50 mB`）以下かつ目標温度以上のときのみ精錬が進行し、`titanium_ingot` を出力する。稼働中に空気残量が閾値を超えた場合は進行リセット（またはスラグ化）。
+
+### 3. 既存機械・蒸留塔とのレシピ接続（JSONレシピ DataGen）
+- 回転式凝縮機（Mekanism標準）のレシピ：
+  - `crude_titanium_tetrachloride`（ガス） $\leftrightarrow$ `liquid_crude_titanium_tetrachloride`（流体）
+  - `purified_titanium_tetrachloride`（ガス） $\leftrightarrow$ `liquid_purified_titanium_tetrachloride`（流体）
+- 蒸留塔（既存の `DistillationController` のレシピ）に追加：
+  - `liquid_crude_titanium_tetrachloride` $\rightarrow$ `liquid_purified_titanium_tetrachloride` ＋ `impurity_slag`
+- クローズドループ回収レシピ：
+  - `molten_magnesium_chloride` を電解分離（または既存機械加工）して `magnesium_dust` と `chlorine` ガスへ還元回収できるレシピを追加する。
+

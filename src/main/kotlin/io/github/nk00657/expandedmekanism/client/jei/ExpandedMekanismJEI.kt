@@ -1,12 +1,20 @@
 package io.github.nk00657.expandedmekanism.client.jei
 
 import io.github.nk00657.expandedmekanism.ExpandedMekanism
+import io.github.nk00657.expandedmekanism.client.gui.GuiChlorinationReactor
 import io.github.nk00657.expandedmekanism.client.gui.GuiDistillationController
+import io.github.nk00657.expandedmekanism.client.gui.GuiMeltingFurnace
 import io.github.nk00657.expandedmekanism.client.gui.GuiPolymerizer
+import io.github.nk00657.expandedmekanism.client.gui.GuiReductionFurnace
 import io.github.nk00657.expandedmekanism.client.gui.GuiThermalCracker
+import io.github.nk00657.expandedmekanism.client.gui.GuiVacuumArcFurnace
+import io.github.nk00657.expandedmekanism.client.jei.category.ChlorinationRecipeCategory
 import io.github.nk00657.expandedmekanism.client.jei.category.DistillationRecipeCategory
+import io.github.nk00657.expandedmekanism.client.jei.category.MeltingRecipeCategory
 import io.github.nk00657.expandedmekanism.client.jei.category.PolymerizingRecipeCategory
+import io.github.nk00657.expandedmekanism.client.jei.category.ReductionRecipeCategory
 import io.github.nk00657.expandedmekanism.client.jei.category.ThermalCrackingRecipeCategory
+import io.github.nk00657.expandedmekanism.client.jei.category.VacuumArcRecipeCategory
 import io.github.nk00657.expandedmekanism.registry.ModBlocks
 import io.github.nk00657.expandedmekanism.registry.ModItems
 import io.github.nk00657.expandedmekanism.registry.ModRecipes
@@ -52,6 +60,16 @@ class ExpandedMekanismJEI : IModPlugin {
         private const val DISTILLATION_SCREEN_Y = 13
         private const val DISTILLATION_SCREEN_WIDTH = 24
         private const val DISTILLATION_SCREEN_HEIGHT = 36
+
+        // ADDED: V2チタン精錬ライン用4機械のGUIクリック領域座標 (px)
+        private const val CHLORINATION_ARROW_X = 70
+        private const val CHLORINATION_ARROW_Y = 54
+        private const val MELTING_ARROW_X = 72
+        private const val MELTING_ARROW_Y = 56
+        private const val REDUCTION_ARROW_X = 60
+        private const val REDUCTION_ARROW_Y = 48
+        private const val VACUUM_ARC_ARROW_X = 65
+        private const val VACUUM_ARC_ARROW_Y = 58
     }
 
     override fun getPluginUid(): ResourceLocation = ExpandedMekanism.rl("jei_plugin")
@@ -74,7 +92,12 @@ class ExpandedMekanismJEI : IModPlugin {
         registry.addRecipeCategories(
             DistillationRecipeCategory(guiHelper),
             ThermalCrackingRecipeCategory(guiHelper),
-            PolymerizingRecipeCategory(guiHelper)
+            PolymerizingRecipeCategory(guiHelper),
+            // ADDED: V2チタン精錬ライン用4カテゴリを登録
+            ChlorinationRecipeCategory(guiHelper),
+            MeltingRecipeCategory(guiHelper),
+            ReductionRecipeCategory(guiHelper),
+            VacuumArcRecipeCategory(guiHelper)
         )
     }
 
@@ -92,6 +115,23 @@ class ExpandedMekanismJEI : IModPlugin {
         registration.addRecipes(
             PolymerizingRecipeCategory.RECIPE_TYPE,
             recipeManager.getAllRecipesFor(ModRecipes.POLYMERIZING_TYPE.get())
+        )
+        // ADDED: V2チタン精錬ライン用4レシピタイプを登録
+        registration.addRecipes(
+            ChlorinationRecipeCategory.RECIPE_TYPE,
+            recipeManager.getAllRecipesFor(ModRecipes.CHLORINATING_TYPE.get())
+        )
+        registration.addRecipes(
+            MeltingRecipeCategory.RECIPE_TYPE,
+            recipeManager.getAllRecipesFor(ModRecipes.MELTING_TYPE.get())
+        )
+        registration.addRecipes(
+            ReductionRecipeCategory.RECIPE_TYPE,
+            recipeManager.getAllRecipesFor(ModRecipes.REDUCTION_TYPE.get())
+        )
+        registration.addRecipes(
+            VacuumArcRecipeCategory.RECIPE_TYPE,
+            recipeManager.getAllRecipesFor(ModRecipes.VACUUM_ARC_TYPE.get())
         )
     }
 
@@ -113,6 +153,23 @@ class ExpandedMekanismJEI : IModPlugin {
         registration.addRecipeCatalyst(
             ItemStack(ModBlocks.POLYMERIZER.asItem()),
             PolymerizingRecipeCategory.RECIPE_TYPE
+        )
+        // ADDED: V2チタン精錬ライン用4機械を各レシピカテゴリの触媒として紐付け
+        registration.addRecipeCatalyst(
+            ItemStack(ModBlocks.CHLORINATION_REACTOR.asItem()),
+            ChlorinationRecipeCategory.RECIPE_TYPE
+        )
+        registration.addRecipeCatalyst(
+            ItemStack(ModBlocks.MELTING_FURNACE.asItem()),
+            MeltingRecipeCategory.RECIPE_TYPE
+        )
+        registration.addRecipeCatalyst(
+            ItemStack(ModBlocks.REDUCTION_FURNACE.asItem()),
+            ReductionRecipeCategory.RECIPE_TYPE
+        )
+        registration.addRecipeCatalyst(
+            ItemStack(ModBlocks.VACUUM_ARC_FURNACE.asItem()),
+            VacuumArcRecipeCategory.RECIPE_TYPE
         )
     }
 
@@ -153,6 +210,40 @@ class ExpandedMekanismJEI : IModPlugin {
             DISTILLATION_SCREEN_WIDTH,
             DISTILLATION_SCREEN_HEIGHT,
             DistillationRecipeCategory.RECIPE_TYPE
+        )
+
+        // ADDED: V2チタン精錬ライン用4機械の進行矢印クリック領域を登録
+        registration.addRecipeClickArea(
+            GuiChlorinationReactor::class.java,
+            CHLORINATION_ARROW_X,
+            CHLORINATION_ARROW_Y,
+            PROGRESS_RIGHT_WIDTH,
+            PROGRESS_RIGHT_HEIGHT,
+            ChlorinationRecipeCategory.RECIPE_TYPE
+        )
+        registration.addRecipeClickArea(
+            GuiMeltingFurnace::class.java,
+            MELTING_ARROW_X,
+            MELTING_ARROW_Y,
+            PROGRESS_RIGHT_WIDTH,
+            PROGRESS_RIGHT_HEIGHT,
+            MeltingRecipeCategory.RECIPE_TYPE
+        )
+        registration.addRecipeClickArea(
+            GuiReductionFurnace::class.java,
+            REDUCTION_ARROW_X,
+            REDUCTION_ARROW_Y,
+            PROGRESS_RIGHT_WIDTH,
+            PROGRESS_RIGHT_HEIGHT,
+            ReductionRecipeCategory.RECIPE_TYPE
+        )
+        registration.addRecipeClickArea(
+            GuiVacuumArcFurnace::class.java,
+            VACUUM_ARC_ARROW_X,
+            VACUUM_ARC_ARROW_Y,
+            PROGRESS_RIGHT_WIDTH,
+            PROGRESS_RIGHT_HEIGHT,
+            VacuumArcRecipeCategory.RECIPE_TYPE
         )
     }
 }

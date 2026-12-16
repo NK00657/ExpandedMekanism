@@ -2,10 +2,14 @@ package io.github.nk00657.expandedmekanism.registry
 
 import io.github.nk00657.expandedmekanism.ExpandedMekanism
 // ADDED: 蒸留塔レシピの登録のためDistillationRecipeをインポート
+import io.github.nk00657.expandedmekanism.common.recipe.ChlorinationRecipe
 import io.github.nk00657.expandedmekanism.common.recipe.DistillationRecipe
+import io.github.nk00657.expandedmekanism.common.recipe.MeltingRecipe
 // ADDED: 重合反応槽レシピの登録のためPolymerizingRecipeをインポート
 import io.github.nk00657.expandedmekanism.common.recipe.PolymerizingRecipe
+import io.github.nk00657.expandedmekanism.common.recipe.ReductionRecipe
 import io.github.nk00657.expandedmekanism.common.recipe.ThermalCrackingRecipe
+import io.github.nk00657.expandedmekanism.common.recipe.VacuumArcRecipe
 import net.minecraft.world.item.crafting.RecipeSerializer
 import net.minecraft.world.item.crafting.RecipeType
 import net.minecraftforge.eventbus.api.IEventBus
@@ -51,6 +55,47 @@ object ModRecipes {
 
     val POLYMERIZING_SERIALIZER: RegistryObject<RecipeSerializer<PolymerizingRecipe>> =
         RECIPE_SERIALIZERS.register("polymerizing") { PolymerizingRecipe.Serializer }
+
+    // ADDED: V2チタン精錬ライン用カスタムレシピ4種（塩化反応・溶融・還元・真空アーク溶解）を登録
+    val CHLORINATING_TYPE: RegistryObject<RecipeType<ChlorinationRecipe>> =
+        RECIPE_TYPES.register("chlorinating") {
+            object : RecipeType<ChlorinationRecipe> {
+                override fun toString(): String = "${ExpandedMekanism.MOD_ID}:chlorinating"
+            }
+        }
+
+    val CHLORINATING_SERIALIZER: RegistryObject<RecipeSerializer<ChlorinationRecipe>> =
+        RECIPE_SERIALIZERS.register("chlorinating") { ChlorinationRecipe.Serializer }
+
+    val MELTING_TYPE: RegistryObject<RecipeType<MeltingRecipe>> =
+        RECIPE_TYPES.register("melting") {
+            object : RecipeType<MeltingRecipe> {
+                override fun toString(): String = "${ExpandedMekanism.MOD_ID}:melting"
+            }
+        }
+
+    val MELTING_SERIALIZER: RegistryObject<RecipeSerializer<MeltingRecipe>> =
+        RECIPE_SERIALIZERS.register("melting") { MeltingRecipe.Serializer }
+
+    val REDUCTION_TYPE: RegistryObject<RecipeType<ReductionRecipe>> =
+        RECIPE_TYPES.register("reduction") {
+            object : RecipeType<ReductionRecipe> {
+                override fun toString(): String = "${ExpandedMekanism.MOD_ID}:reduction"
+            }
+        }
+
+    val REDUCTION_SERIALIZER: RegistryObject<RecipeSerializer<ReductionRecipe>> =
+        RECIPE_SERIALIZERS.register("reduction") { ReductionRecipe.Serializer }
+
+    val VACUUM_ARC_TYPE: RegistryObject<RecipeType<VacuumArcRecipe>> =
+        RECIPE_TYPES.register("vacuum_arc_melting") {
+            object : RecipeType<VacuumArcRecipe> {
+                override fun toString(): String = "${ExpandedMekanism.MOD_ID}:vacuum_arc_melting"
+            }
+        }
+
+    val VACUUM_ARC_SERIALIZER: RegistryObject<RecipeSerializer<VacuumArcRecipe>> =
+        RECIPE_SERIALIZERS.register("vacuum_arc_melting") { VacuumArcRecipe.Serializer }
 
     fun register(bus: IEventBus) {
         RECIPE_TYPES.register(bus)

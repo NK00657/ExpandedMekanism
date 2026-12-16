@@ -1,0 +1,21 @@
+{
+  "type": "expandedmekanism:reduction",
+  "duration": 100,
+  "fluidInput": {
+    "amount": 200,
+    "fluid": "expandedmekanism:molten_magnesium"
+  },
+  "fluidOutput": {
+    "amount": 200,
+    "fluid": "expandedmekanism:molten_magnesium_chloride"
+  },
+  "gasInput": {
+    "amount": 200,
+    "gas": "expandedmekanism:purified_titanium_tetrachloride"
+  },
+  "heatConsumption": 50.0,
+  "itemOutput": {
+    "item": "expandedmekanism:sponge_titanium"
+  },
+  "minTemperature": 800.0
+}

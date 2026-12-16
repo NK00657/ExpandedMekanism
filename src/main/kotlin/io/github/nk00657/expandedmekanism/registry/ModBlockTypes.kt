@@ -1,12 +1,16 @@
 package io.github.nk00657.expandedmekanism.registry
 
 import io.github.nk00657.expandedmekanism.common.ExpandedLang
+import io.github.nk00657.expandedmekanism.common.tile.machine.ChlorinationReactorBlockEntity
 import io.github.nk00657.expandedmekanism.common.tile.machine.DistillationControllerBlockEntity
 import io.github.nk00657.expandedmekanism.common.tile.machine.KeroseneHeaterBlockEntity
+import io.github.nk00657.expandedmekanism.common.tile.machine.MeltingFurnaceBlockEntity
 import io.github.nk00657.expandedmekanism.common.tile.machine.OilPumpJackBlockEntity
 // ADDED: 重合反応槽登録のためPolymerizerBlockEntityをインポート
 import io.github.nk00657.expandedmekanism.common.tile.machine.PolymerizerBlockEntity
+import io.github.nk00657.expandedmekanism.common.tile.machine.ReductionFurnaceBlockEntity
 import io.github.nk00657.expandedmekanism.common.tile.machine.ThermalCrackerBlockEntity
+import io.github.nk00657.expandedmekanism.common.tile.machine.VacuumArcFurnaceBlockEntity
 import mekanism.api.Upgrade
 import mekanism.api.math.FloatingLong
 import mekanism.api.text.ILangEntry
@@ -25,6 +29,14 @@ object ModBlockTypes {
     // ADDED: 重合反応槽（Polymerizer）の基本消費電力 (200 J/t) と最大蓄電容量 (80,000 J)
     private val POLYMERIZER_ENERGY_USAGE: FloatingLong = FloatingLong.createConst(200.0)
     private val POLYMERIZER_ENERGY_STORAGE: FloatingLong = FloatingLong.createConst(80_000.0)
+
+    // ADDED: 還元炉（Reduction Furnace）の基本消費電力 (400 J/t) と最大蓄電容量 (160,000 J)
+    private val REDUCTION_FURNACE_ENERGY_USAGE: FloatingLong = FloatingLong.createConst(400.0)
+    private val REDUCTION_FURNACE_ENERGY_STORAGE: FloatingLong = FloatingLong.createConst(160_000.0)
+
+    // ADDED: 真空アーク溶解炉（Vacuum Arc Furnace）の基本消費電力 (1,000 J/t) と最大蓄電容量 (400,000 J)
+    private val VACUUM_ARC_ENERGY_USAGE: FloatingLong = FloatingLong.createConst(1_000.0)
+    private val VACUUM_ARC_ENERGY_STORAGE: FloatingLong = FloatingLong.createConst(400_000.0)
 
     val WELL_CASING: BlockType = BlockTypeBuilder
         .createBlock(ExpandedLang.DESCRIPTION_WELL_CASING)
@@ -107,4 +119,79 @@ object ModBlockTypes {
         )
         .withSupportedUpgrades(EnumSet.of(Upgrade.SPEED, Upgrade.ENERGY, Upgrade.MUFFLING))
         .build() as BlockTypeTile<PolymerizerBlockEntity>
+
+    // ADDED: V2チタン精錬ライン用4機械（塩化反応炉・溶融炉・還元炉・真空アーク溶解炉）のBlockTypeTile定義
+    @Suppress("UNCHECKED_CAST")
+    val CHLORINATION_REACTOR: BlockTypeTile<ChlorinationReactorBlockEntity> = BlockTileBuilder
+        .createBlock(
+            { ModBlockEntities.CHLORINATION_REACTOR },
+            ILangEntry { "description.expandedmekanism.chlorination_reactor" }
+        )
+        .withGui { ModContainerTypes.CHLORINATION_REACTOR }
+        .with(
+            Attributes.ACTIVE_LIGHT,
+            AttributeStateFacing(),
+            Attributes.INVENTORY,
+            Attributes.SECURITY,
+            Attributes.REDSTONE,
+            Attributes.COMPARATOR
+        )
+        .withSupportedUpgrades(EnumSet.of(Upgrade.SPEED, Upgrade.MUFFLING))
+        .build() as BlockTypeTile<ChlorinationReactorBlockEntity>
+
+    @Suppress("UNCHECKED_CAST")
+    val MELTING_FURNACE: BlockTypeTile<MeltingFurnaceBlockEntity> = BlockTileBuilder
+        .createBlock(
+            { ModBlockEntities.MELTING_FURNACE },
+            ILangEntry { "description.expandedmekanism.melting_furnace" }
+        )
+        .withGui { ModContainerTypes.MELTING_FURNACE }
+        .with(
+            Attributes.ACTIVE_MELT_LIGHT,
+            AttributeStateFacing(),
+            Attributes.INVENTORY,
+            Attributes.SECURITY,
+            Attributes.REDSTONE,
+            Attributes.COMPARATOR
+        )
+        .withSupportedUpgrades(EnumSet.of(Upgrade.SPEED, Upgrade.MUFFLING))
+        .build() as BlockTypeTile<MeltingFurnaceBlockEntity>
+
+    @Suppress("UNCHECKED_CAST")
+    val REDUCTION_FURNACE: BlockTypeTile<ReductionFurnaceBlockEntity> = BlockTileBuilder
+        .createBlock(
+            { ModBlockEntities.REDUCTION_FURNACE },
+            ILangEntry { "description.expandedmekanism.reduction_furnace" }
+        )
+        .withGui { ModContainerTypes.REDUCTION_FURNACE }
+        .withEnergyConfig({ REDUCTION_FURNACE_ENERGY_USAGE }, { REDUCTION_FURNACE_ENERGY_STORAGE })
+        .with(
+            Attributes.ACTIVE_LIGHT,
+            AttributeStateFacing(),
+            Attributes.INVENTORY,
+            Attributes.SECURITY,
+            Attributes.REDSTONE,
+            Attributes.COMPARATOR
+        )
+        .withSupportedUpgrades(EnumSet.of(Upgrade.SPEED, Upgrade.ENERGY, Upgrade.MUFFLING))
+        .build() as BlockTypeTile<ReductionFurnaceBlockEntity>
+
+    @Suppress("UNCHECKED_CAST")
+    val VACUUM_ARC_FURNACE: BlockTypeTile<VacuumArcFurnaceBlockEntity> = BlockTileBuilder
+        .createBlock(
+            { ModBlockEntities.VACUUM_ARC_FURNACE },
+            ILangEntry { "description.expandedmekanism.vacuum_arc_furnace" }
+        )
+        .withGui { ModContainerTypes.VACUUM_ARC_FURNACE }
+        .withEnergyConfig({ VACUUM_ARC_ENERGY_USAGE }, { VACUUM_ARC_ENERGY_STORAGE })
+        .with(
+            Attributes.ACTIVE_MELT_LIGHT,
+            AttributeStateFacing(),
+            Attributes.INVENTORY,
+            Attributes.SECURITY,
+            Attributes.REDSTONE,
+            Attributes.COMPARATOR
+        )
+        .withSupportedUpgrades(EnumSet.of(Upgrade.SPEED, Upgrade.ENERGY, Upgrade.MUFFLING))
+        .build() as BlockTypeTile<VacuumArcFurnaceBlockEntity>
 }

@@ -60,6 +60,41 @@ object ModGases {
         )
     )
 
+    // ADDED: 塩化反応炉で生成される粗四塩化チタンガス（不安定ガス・不純物を含み減衰率が高い）
+    // 0xE2D07A: 不純物を含む黄褐色のティント
+    // 0.003: タンク満タン時 0.3%/tick 減衰、2.5: 分解1mBあたり廃熱(J)、0.30: 塩化水素副生比率
+    @Translation(ja = "粗四塩化チタンガス", en = "Crude Titanium Tetrachloride")
+    val CRUDE_TITANIUM_TETRACHLORIDE: GasRegistryObject<Gas> = GASES.register(
+        "crude_titanium_tetrachloride",
+        0xE2D07A,
+        UnstableGasAttribute(
+            baseDecayRate = 0.003,
+            byproductGas = Supplier { MekanismGases.HYDROGEN_CHLORIDE.get() },
+            heatPerDecay = 2.5,
+            byproductRatio = 0.30
+        )
+    )
+
+    // ADDED: 蒸留精製後の精製四塩化チタンガス（不安定ガス・粗製より減衰率が低い）
+    // 0xFAF0B0: 高純度四塩化チタンの淡黄色ティント
+    // 0.0012: タンク満タン時 0.12%/tick 減衰（粗製より安定）、1.5: 分解1mBあたり廃熱(J)、0.20: 塩化水素副生比率
+    @Translation(ja = "精製四塩化チタンガス", en = "Purified Titanium Tetrachloride")
+    val PURIFIED_TITANIUM_TETRACHLORIDE: GasRegistryObject<Gas> = GASES.register(
+        "purified_titanium_tetrachloride",
+        0xFAF0B0,
+        UnstableGasAttribute(
+            baseDecayRate = 0.0012,
+            byproductGas = Supplier { MekanismGases.HYDROGEN_CHLORIDE.get() },
+            heatPerDecay = 1.5,
+            byproductRatio = 0.20
+        )
+    )
+
+    // ADDED: 塩化反応炉での炭素還元塩化工程から副生する一酸化炭素ガス
+    // 0x9CA6B0: 淡灰色のティント
+    @Translation(ja = "一酸化炭素", en = "Carbon Monoxide")
+    val CARBON_MONOXIDE: GasRegistryObject<Gas> = GASES.register("carbon_monoxide", 0x9CA6B0)
+
     fun register(bus: IEventBus) {
         GASES.register(bus)
     }

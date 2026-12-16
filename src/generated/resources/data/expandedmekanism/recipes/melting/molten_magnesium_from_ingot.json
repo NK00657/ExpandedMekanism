@@ -1,0 +1,15 @@
+{
+  "type": "expandedmekanism:melting",
+  "duration": 40,
+  "heatConsumption": 100.0,
+  "input": {
+    "ingredient": {
+      "tag": "forge:ingots/magnesium"
+    }
+  },
+  "minTemperature": 923.0,
+  "output": {
+    "amount": 100,
+    "fluid": "expandedmekanism:molten_magnesium"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "type": "mekanism:reaction",
+  "duration": 100,
+  "energyRequired": 300,
+  "fluidInput": {
+    "amount": 200,
+    "tag": "forge:brine"
+  },
+  "gasInput": {
+    "amount": 100,
+    "gas": "mekanism:hydrogen"
+  },
+  "gasOutput": {
+    "amount": 100,
+    "gas": "mekanism:chlorine"
+  },
+  "itemInput": {
+    "ingredient": {
+      "item": "mekanism:salt"
+    }
+  },
+  "itemOutput": {
+    "item": "expandedmekanism:magnesium_dust"
+  }
+}
