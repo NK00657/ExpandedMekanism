@@ -1,4 +1,4 @@
-// 1.20.1	2026-12-17T17:09:37.4615721	Item Models: expandedmekanism
+// 1.20.1	2026-12-17T21:26:20.5747106	Item Models: expandedmekanism
 981d8e704953d64b519a66e7e699f77de6bd5bdb assets/expandedmekanism/models/item/aerogel.json
 102bc9c051fcf8396b44f62be2102b022a81a017 assets/expandedmekanism/models/item/asphalt_bucket.json
 2ee6a51a69a9d2ca9a14079b2739468fb281cd1d assets/expandedmekanism/models/item/crude_oil_bucket.json
@@ -7,6 +7,7 @@
 03362290e2b17867f4c1ae75e45e5cac6c6cbb85 assets/expandedmekanism/models/item/dirty_nickel_dust.json
 03362290e2b17867f4c1ae75e45e5cac6c6cbb85 assets/expandedmekanism/models/item/dirty_titanium_dust.json
 03362290e2b17867f4c1ae75e45e5cac6c6cbb85 assets/expandedmekanism/models/item/dirty_tungsten_dust.json
+304823d8fd41748ccf292b34b37be4516755517c assets/expandedmekanism/models/item/extreme_alloy.json
 3149446900804083acdcefa27fa762ec8dd6d631 assets/expandedmekanism/models/item/gasoline_bucket.json
 81c32c9a0cdd4dece851c6ee7301efd1c8ad52b0 assets/expandedmekanism/models/item/heavy_oil_bucket.json
 bc3e950831f3171b07f546b1030f1fb1f5813cee assets/expandedmekanism/models/item/high_performance_plastic.json
@@ -54,6 +55,7 @@ a88e13ea41351e162a45d424003baa0f4312f468 assets/expandedmekanism/models/item/tit
 61f3c5b02916c6c4684afa2b32a7af3e15f960c1 assets/expandedmekanism/models/item/titanium_nugget.json
 cfac4cdc901cf2006bb383261b53f8603761c56b assets/expandedmekanism/models/item/titanium_shard.json
 7318bfbc279a62ff41adef340467f3f8b3e9bed4 assets/expandedmekanism/models/item/titanium_tetrachloride_bucket.json
+4fa28178b7a407856f43a9f188745f2998b26f8e assets/expandedmekanism/models/item/transcendent_control_circuit.json
 a84f4ec960311b434aae79aaf41f499ae800c44f assets/expandedmekanism/models/item/tungsten_carbide.json
 ee2867fb5a9da930a97728711184866f8db38eea assets/expandedmekanism/models/item/tungsten_clump.json
 245c565f03fc782fecce4b9eb7a62ec01bdbbd86 assets/expandedmekanism/models/item/tungsten_crystal.json

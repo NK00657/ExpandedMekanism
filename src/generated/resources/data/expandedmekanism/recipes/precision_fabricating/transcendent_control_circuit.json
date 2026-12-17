@@ -1,0 +1,31 @@
+{
+  "type": "expandedmekanism:precision_fabricating",
+  "duration": 200,
+  "energyMultiplier": 1,
+  "ingredients": [
+    {
+      "ingredient": {
+        "tag": "forge:circuits/ultimate"
+      }
+    },
+    {
+      "ingredient": {
+        "item": "expandedmekanism:aerogel"
+      }
+    },
+    {
+      "ingredient": {
+        "item": "expandedmekanism:extreme_alloy"
+      }
+    },
+    {
+      "ingredient": {
+        "item": "expandedmekanism:tungsten_carbide"
+      }
+    }
+  ],
+  "maxAir": 50,
+  "output": {
+    "item": "expandedmekanism:transcendent_control_circuit"
+  }
+}

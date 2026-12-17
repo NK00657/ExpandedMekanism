@@ -12,6 +12,8 @@ import io.github.nk00657.expandedmekanism.common.tile.machine.MeltingFurnaceBloc
 import io.github.nk00657.expandedmekanism.common.tile.machine.OilPumpJackBlockEntity
 // ADDED: 重合反応槽ブロック登録のためPolymerizerBlockEntityをインポート
 import io.github.nk00657.expandedmekanism.common.tile.machine.PolymerizerBlockEntity
+// ADDED: 真空精密加工機登録のためPrecisionFabricatorBlockEntityをインポート
+import io.github.nk00657.expandedmekanism.common.tile.machine.PrecisionFabricatorBlockEntity
 import io.github.nk00657.expandedmekanism.common.tile.machine.ReductionFurnaceBlockEntity
 import io.github.nk00657.expandedmekanism.common.tile.machine.ThermalCrackerBlockEntity
 import io.github.nk00657.expandedmekanism.common.tile.machine.VacuumArcFurnaceBlockEntity
@@ -58,6 +60,7 @@ object ModBlocks {
             ::ItemBlockMachine
         )
 
+
     val KEROSENE_HEATER: BlockRegistryObject<BlockTile.BlockTileModel<KeroseneHeaterBlockEntity, BlockTypeTile<KeroseneHeaterBlockEntity>>, ItemBlockMachine> =
         BLOCKS.register(
             "kerosene_heater",
@@ -70,6 +73,7 @@ object ModBlocks {
             ::ItemBlockMachine
         )
 
+
     val DISTILLATION_CONTROLLER: BlockRegistryObject<BlockTile.BlockTileModel<DistillationControllerBlockEntity, BlockTypeTile<DistillationControllerBlockEntity>>, ItemBlockMachine> =
         BLOCKS.register(
             "distillation_controller",
@@ -80,6 +84,7 @@ object ModBlocks {
             },
             ::ItemBlockMachine
         )
+
 
     @Translation(
         ja = "熱分解クラッカー",
@@ -97,6 +102,7 @@ object ModBlocks {
             },
             ::ItemBlockMachine
         )
+
 
     // ADDED: 重合反応槽（Polymerizer）ブロックを登録
     @Translation(
@@ -117,6 +123,7 @@ object ModBlocks {
             ::ItemBlockMachine
         )
 
+
     // ADDED: V2チタン精錬ライン用4機械（塩化反応炉・溶融炉・還元炉・真空アーク溶解炉）を登録
     @Translation(
         ja = "塩化反応炉",
@@ -136,6 +143,7 @@ object ModBlocks {
             ::ItemBlockMachine
         )
 
+
     @Translation(
         ja = "溶融炉",
         en = "Melting Furnace",
@@ -153,6 +161,7 @@ object ModBlocks {
             },
             ::ItemBlockMachine
         )
+
 
     @Translation(
         ja = "還元炉",
@@ -172,6 +181,7 @@ object ModBlocks {
             ::ItemBlockMachine
         )
 
+
     @Translation(
         ja = "真空アーク溶解炉",
         en = "Vacuum Arc Furnace",
@@ -189,6 +199,7 @@ object ModBlocks {
             },
             ::ItemBlockMachine
         )
+
 
     // ADDED: V2圧力（減圧）システム基盤の空気輸送専用ダクトおよび簡易排気ベントを登録
     @Translation(
@@ -222,6 +233,43 @@ object ModBlocks {
                 // 3.5f: 金属機械筐体相当の硬さ, 9.0f: 爆破耐性
                 BlockTile.BlockTileModel(ModBlockTypes.AIR_VENT) { props ->
                     props.strength(3.5f, 9.0f).requiresCorrectToolForDrops()
+                }
+            },
+            ::ItemBlockMachine
+        )
+
+    // ADDED: T6〜T8共通の機械筐体「拡張筐体」および「真空精密加工機」を登録
+    @Translation(
+        ja = "拡張筐体",
+        en = "Expanded Casing",
+        descJa = "極限合金と炭化タングステンで構成された、T6〜T8超越系機械向けの超高強度筐体。",
+        descEn = "A high-strength machine casing forged from extreme alloy and tungsten carbide for T6-T8 machinery."
+    )
+    val EXPANDED_CASING: BlockRegistryObject<BlockBase<BlockType>, ItemBlockTooltip<BlockBase<BlockType>>> =
+        BLOCKS.register(
+            "expanded_casing",
+            {
+                // 5.5f: 上位機械筐体としての破壊時間(硬さ), 18.0f: 爆破耐性
+                BlockBase(ModBlockTypes.EXPANDED_CASING) { props ->
+                    props.strength(5.5f, 18.0f).requiresCorrectToolForDrops()
+                }
+            },
+            { block -> ItemBlockTooltip(block, Item.Properties()) }
+        )
+
+    @Translation(
+        ja = "真空精密加工機",
+        en = "Precision Fabricator",
+        descJa = "空気ダクトで高真空状態まで排気し、複数の先端素材を高精度に組み上げて超越制御回路等を製造する機械。",
+        descEn = "Evacuates via air ducts to high vacuum to assemble advanced components such as transcendent control circuits."
+    )
+    val PRECISION_FABRICATOR: BlockRegistryObject<BlockTile.BlockTileModel<PrecisionFabricatorBlockEntity, BlockTypeTile<PrecisionFabricatorBlockEntity>>, ItemBlockMachine> =
+        BLOCKS.register(
+            "precision_fabricator",
+            {
+                // 5.5f: T6精密加工機の破壊時間(硬さ), 18.0f: 爆破耐性
+                BlockTile.BlockTileModel(ModBlockTypes.PRECISION_FABRICATOR) { props ->
+                    props.strength(5.5f, 18.0f).requiresCorrectToolForDrops()
                 }
             },
             ::ItemBlockMachine

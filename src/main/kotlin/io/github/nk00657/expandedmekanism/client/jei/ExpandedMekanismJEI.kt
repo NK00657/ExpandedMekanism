@@ -5,6 +5,8 @@ import io.github.nk00657.expandedmekanism.client.gui.GuiChlorinationReactor
 import io.github.nk00657.expandedmekanism.client.gui.GuiDistillationController
 import io.github.nk00657.expandedmekanism.client.gui.GuiMeltingFurnace
 import io.github.nk00657.expandedmekanism.client.gui.GuiPolymerizer
+// ADDED: T6真空精密加工機のJEI連携のためGuiPrecisionFabricatorとPrecisionFabricatingRecipeCategoryをインポート
+import io.github.nk00657.expandedmekanism.client.gui.GuiPrecisionFabricator
 import io.github.nk00657.expandedmekanism.client.gui.GuiReductionFurnace
 import io.github.nk00657.expandedmekanism.client.gui.GuiThermalCracker
 import io.github.nk00657.expandedmekanism.client.gui.GuiVacuumArcFurnace
@@ -12,6 +14,7 @@ import io.github.nk00657.expandedmekanism.client.jei.category.ChlorinationRecipe
 import io.github.nk00657.expandedmekanism.client.jei.category.DistillationRecipeCategory
 import io.github.nk00657.expandedmekanism.client.jei.category.MeltingRecipeCategory
 import io.github.nk00657.expandedmekanism.client.jei.category.PolymerizingRecipeCategory
+import io.github.nk00657.expandedmekanism.client.jei.category.PrecisionFabricatingRecipeCategory
 import io.github.nk00657.expandedmekanism.client.jei.category.ReductionRecipeCategory
 import io.github.nk00657.expandedmekanism.client.jei.category.ThermalCrackingRecipeCategory
 import io.github.nk00657.expandedmekanism.client.jei.category.VacuumArcRecipeCategory
@@ -70,6 +73,9 @@ class ExpandedMekanismJEI : IModPlugin {
         private const val REDUCTION_ARROW_Y = 48
         private const val VACUUM_ARC_ARROW_X = 65
         private const val VACUUM_ARC_ARROW_Y = 58
+        // ADDED: 真空精密加工機の進行矢印座標 (px)
+        private const val PRECISION_FABRICATOR_ARROW_X = 68
+        private const val PRECISION_FABRICATOR_ARROW_Y = 58
     }
 
     override fun getPluginUid(): ResourceLocation = ExpandedMekanism.rl("jei_plugin")
@@ -97,7 +103,9 @@ class ExpandedMekanismJEI : IModPlugin {
             ChlorinationRecipeCategory(guiHelper),
             MeltingRecipeCategory(guiHelper),
             ReductionRecipeCategory(guiHelper),
-            VacuumArcRecipeCategory(guiHelper)
+            VacuumArcRecipeCategory(guiHelper),
+            // ADDED: T6真空精密加工機カテゴリを登録
+            PrecisionFabricatingRecipeCategory(guiHelper)
         )
     }
 
@@ -132,6 +140,11 @@ class ExpandedMekanismJEI : IModPlugin {
         registration.addRecipes(
             VacuumArcRecipeCategory.RECIPE_TYPE,
             recipeManager.getAllRecipesFor(ModRecipes.VACUUM_ARC_TYPE.get())
+        )
+        // ADDED: T6真空精密加工機レシピを登録
+        registration.addRecipes(
+            PrecisionFabricatingRecipeCategory.RECIPE_TYPE,
+            recipeManager.getAllRecipesFor(ModRecipes.PRECISION_FABRICATING_TYPE.get())
         )
     }
 
@@ -170,6 +183,11 @@ class ExpandedMekanismJEI : IModPlugin {
         registration.addRecipeCatalyst(
             ItemStack(ModBlocks.VACUUM_ARC_FURNACE.asItem()),
             VacuumArcRecipeCategory.RECIPE_TYPE
+        )
+        // ADDED: 真空精密加工機を触媒として紐付け
+        registration.addRecipeCatalyst(
+            ItemStack(ModBlocks.PRECISION_FABRICATOR.asItem()),
+            PrecisionFabricatingRecipeCategory.RECIPE_TYPE
         )
     }
 
@@ -244,6 +262,15 @@ class ExpandedMekanismJEI : IModPlugin {
             PROGRESS_RIGHT_WIDTH,
             PROGRESS_RIGHT_HEIGHT,
             VacuumArcRecipeCategory.RECIPE_TYPE
+        )
+        // ADDED: 真空精密加工機の進行矢印クリック領域を登録
+        registration.addRecipeClickArea(
+            GuiPrecisionFabricator::class.java,
+            PRECISION_FABRICATOR_ARROW_X,
+            PRECISION_FABRICATOR_ARROW_Y,
+            PROGRESS_RIGHT_WIDTH,
+            PROGRESS_RIGHT_HEIGHT,
+            PrecisionFabricatingRecipeCategory.RECIPE_TYPE
         )
     }
 }

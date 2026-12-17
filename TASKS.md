@@ -1,33 +1,36 @@
-# タスク：真空アーク溶解炉の入力スロット拡張（1→3）および T6向け中間素材3種のレシピ実装
+# タスク：T6「超越（Transcendent）」基盤（極限合金・超越制御回路・拡張筐体・真空精密加工機）の実装
 
 ## 目的
-今後の合金レシピ（ネオジム磁石、炭化タングステン、将来のニチノール・チタン合金等）に対応できるよう `VacuumArcFurnace` を複数アイテム入力対応に拡張し、T6「超越（Transcendent）」向けの中間素材3種（炭化タングステン・ネオジム磁石・エアロゲル）を実装・接続する。
+T5（究極）までの冶金吹込機ルートから脱却し、V2の真空システム（`AirDuct` / `AirVent`）と既存素材（チタン・エアロゲル・炭化タングステン・ネオジム磁石）を統合するT6基盤を実装する。
 
 ## 実装要件
 
-### 1. 真空アーク溶解炉（VacuumArcFurnace）の複数入力対応
-- `VacuumArcFurnaceBlockEntity` および関連GUI・Container・Recipe・JEIカテゴリを更新する。
-- **入力スロット拡張**: 現在の1スロットから **3スロット** へ拡張する。
-  - スロット配置はGUI上で見やすく横並び（または左側に縦/L字配置）に調整し、既存の出力スロット・エネルギーバー・空気ゲージ・温度表示と干渉しないようにする。
-- **レシピ判定（JSONレシピ仕様）**:
-  - 既存の単一入力レシピ（`titanium_sponge` → `titanium_ingot`）との後方互換性を維持すること（空きスロットがあっても一致判定が通る、または順不同のマルチアイテムマッチングを行う）。
-  - レシピJSONの `ingredients`（または `inputs`）配列で、1〜3個の `Ingredient`（タグ指定・個数指定対応）を受け取れるようにする。
-- **物理条件の維持**: 既存の「`AirDuct` による内部空気の減圧（閾値以下）」および「超高温熱維持（`IHeatHandler`）」の稼働条件はそのまま維持すること。
+### 1. 新規アイテム・ブロックの登録
+- **アイテム（`ModItems`）**:
+  - `extreme_alloy`（極限合金）：T6〜の基本合金
+  - `transcendent_control_circuit`（超越制御回路）：T6制御回路
+- **ブロック（`ModBlocks`）**:
+  - `expanded_casing`（拡張筐体）：T6〜T8共通の機械筐体ブロック
+- **新規機械（`ModBlocks` / `ModBlockEntities` / GUI / Container / Recipe / JEI）**:
+  - `precision_fabricator`（真空精密加工機）
 
-### 2. 新規中間素材3種の登録（未登録のもののみ）
-既存の `ModItems` を確認し、未登録であれば以下を追加する（モデル・翻訳キーも DataGen に追加）：
-- `tungsten_carbide`（炭化タングステン）
-- `neodymium_magnet`（ネオジム磁石）
-- `aerogel`（エアロゲル）
-  ※チタン合金は名称変更・レシピ後回しのため、今回は触らないこと。
+### 2. 真空精密加工機（`precision_fabricator`）の仕様
+- **入力スロット**: 最大 **4スロット**（回路＋複数中間素材を組み合わせる精密加工用）
+- **出力スロット**: 1スロット
+- **真空条件（`IAirDuctHandler`）**:
+  - 内部空気タンク（容量例：`10,000 mB`）を持ち、Mekanism標準の `GAS_HANDLER` には非公開とする。
+  - 空気残量が閾値（例：`50 mB`）以下のときのみ加工が進行する。稼働中に閾値を超えた場合は進行を一時停止またはリセットする。
+- **電力・アップグレード**:
+  - 基準消費電力と電力バッファを設定し、Mekanism標準の `Upgrade.SPEED` / `Upgrade.ENERGY` に対応する。
+- **カスタムJSONレシピタイプ**: `precision_fabricating`（`ingredients` 配列で1〜4個の `Ingredient`、出力 `ItemStack`、必要時間・消費電力を定義）。
 
 ### 3. レシピの実装（JSON DataGen）
-- **炭化タングステン（`tungsten_carbide`）**:
+- **極限合金（`extreme_alloy`）**:
   - 機械：`VacuumArcFurnace`（真空アーク溶解炉）
-  - 材料：タングステン粉末（`#forge:dusts/tungsten` 等、既存の登録タグ/アイテムに合わせる）＋ コークス（炭素源）
-- **ネオジム磁石（`neodymium_magnet`）**:
-  - 機械：`VacuumArcFurnace`（真空アーク溶解炉）
-  - 材料：ネオジム（既存のネオジムインゴット/粉末）＋ 鋼鉄（`#forge:ingots/steel` 等のタグ指定）
-- **エアロゲル（`aerogel`）**:
-  - 機械：既存のV1石油化学系機械（`PolymerizationReactor` 等）
-  - 材料：砂（`#forge:sand` / `minecraft:sand`）＋ 石油化学由来の既存原料（V1で登録済みのポリマー原料・溶媒等から適切なものを選定して接続）
+  - 材料：`titanium_ingot` ＋ `mekanism:alloy_atomic` ＋ `neodymium_ingot`（または `#forge:ingots/neodymium`）
+- **超越制御回路（`transcendent_control_circuit`）**:
+  - 機械：`PrecisionFabricator`（真空精密加工機）
+  - 材料：`mekanism:ultimate_control_circuit` ＋ `aerogel` ＋ `extreme_alloy` ＋ `tungsten_carbide`
+- **拡張筐体（`expanded_casing`）**:
+  - 機械：通常の作業台レシピ（`ShapedRecipe`）
+  - 材料案：外枠に `extreme_alloy`、四隅に `tungsten_carbide`、中央に `mekanism:steel_casing`（または `neodymium_magnet` 等を組み込んだT6らしい構成）

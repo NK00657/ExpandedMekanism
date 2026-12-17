@@ -47,6 +47,8 @@ class ModRecipeProvider(
         buildTitaniumLineRecipes(consumer)
         // ADDED: T6向け中間素材3種（炭化タングステン・ネオジム磁石・エアロゲル）のレシピを追加
         buildTranscendentIntermediateRecipes(consumer)
+        // ADDED: T6「超越（Transcendent）」基盤レシピ（極限合金・超越制御回路・拡張筐体）を追加
+        buildTranscendentFoundationRecipes(consumer)
         buildMachineCraftingRecipes(consumer)
     }
 
@@ -618,6 +620,52 @@ class ModRecipeProvider(
             .build(consumer, ResourceLocation(ExpandedMekanism.MOD_ID, "reaction/aerogel"))
     }
 
+    // ADDED: T6「超越（Transcendent）」基盤（極限合金・超越制御回路・拡張筐体）のレシピを生成
+    private fun buildTranscendentFoundationRecipes(consumer: Consumer<FinishedRecipe>) {
+        val itemCreator = IngredientCreatorAccess.item()
+
+        // 1. 極限合金（真空アーク溶解炉：チタンインゴット ＋ 原子合金 ＋ ネオジムインゴット → 極限合金）
+        // 2000.0: T6合金溶解温度(K), 50L: 許容空気残量上限(mB), 300.0: 消費熱量(J), 160: 基本精錬時間(8秒)
+        VacuumArcRecipeBuilder.vacuumArc(
+            inputs = listOf(
+                itemCreator.from(OreResource.TITANIUM.ingotTag, 1),
+                itemCreator.from(MekanismTags.Items.ALLOYS_ATOMIC, 1),
+                itemCreator.from(OreResource.NEODYMIUM.ingotTag, 1)
+            ),
+            output = ItemStack(ModItems.EXTREME_ALLOY.get(), 1),
+            minTemperature = 2000.0,
+            maxAir = 50L,
+            heatConsumption = 300.0,
+            duration = 160
+        ).build(consumer, ResourceLocation(ExpandedMekanism.MOD_ID, "vacuum_arc_melting/extreme_alloy"))
+
+        // 2. 超越制御回路（真空精密加工機：究極制御回路 ＋ エアロゲル ＋ 極限合金 ＋ 炭化タングステン → 超越制御回路）
+        // 50L: 許容空気残量上限(mB), 200: 基本加工時間(10秒 @ 20TPS), 1.0: 基本電力倍率
+        PrecisionFabricatingRecipeBuilder.fabricating(
+            inputs = listOf(
+                itemCreator.from(MekanismTags.Items.CIRCUITS_ULTIMATE, 1),
+                itemCreator.from(ModItems.AEROGEL.get(), 1),
+                itemCreator.from(ModItems.EXTREME_ALLOY.get(), 1),
+                itemCreator.from(ModItems.TUNGSTEN_CARBIDE.get(), 1)
+            ),
+            output = ItemStack(ModItems.TRANSCENDENT_CONTROL_CIRCUIT.get(), 1),
+            maxAir = 50L,
+            duration = 200,
+            energyMultiplier = FloatingLong.ONE
+        ).build(consumer, ResourceLocation(ExpandedMekanism.MOD_ID, "precision_fabricating/transcendent_control_circuit"))
+
+        // 3. 拡張筐体（作業台：四隅に炭化タングステン、外枠に極限合金、中央に鋼鉄製筐体）
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModBlocks.EXPANDED_CASING.asItem(), 1)
+            .pattern("TET")
+            .pattern("ECE")
+            .pattern("TET")
+            .define('T', ModItems.TUNGSTEN_CARBIDE.get())
+            .define('E', ModItems.EXTREME_ALLOY.get())
+            .define('C', MekanismBlocks.STEEL_CASING.asItem())
+            .unlockedBy("has_extreme_alloy", has(ModItems.EXTREME_ALLOY.get()))
+            .save(consumer, ResourceLocation(ExpandedMekanism.MOD_ID, "crafting/expanded_casing"))
+    }
+
     // ADDED: V2新規機械4種および空気ダクト・排気ベントの作業台クラフトレシピを生成
     private fun buildMachineCraftingRecipes(consumer: Consumer<FinishedRecipe>) {
         // 空気ダクト x8
@@ -695,5 +743,19 @@ class ModRecipeProvider(
             .define('T', ModBlocks.AIR_DUCT.asItem())
             .unlockedBy("has_sponge_titanium", has(ModItems.SPONGE_TITANIUM.get()))
             .save(consumer, ResourceLocation(ExpandedMekanism.MOD_ID, "crafting/vacuum_arc_furnace"))
+
+        // ADDED: 真空精密加工機 x1（拡張筐体＋極限合金＋究極制御回路＋ネオジム磁石＋高圧パッキン＋空気ダクト）
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModBlocks.PRECISION_FABRICATOR.asItem(), 1)
+            .pattern("ECE")
+            .pattern("MHM")
+            .pattern("PTP")
+            .define('E', ModItems.EXTREME_ALLOY.get())
+            .define('C', MekanismTags.Items.CIRCUITS_ULTIMATE)
+            .define('M', ModItems.NEODYMIUM_MAGNET.get())
+            .define('H', ModBlocks.EXPANDED_CASING.asItem())
+            .define('P', ModItems.HIGH_PRESSURE_PACKING.get())
+            .define('T', ModBlocks.AIR_DUCT.asItem())
+            .unlockedBy("has_expanded_casing", has(ModBlocks.EXPANDED_CASING.asItem()))
+            .save(consumer, ResourceLocation(ExpandedMekanism.MOD_ID, "crafting/precision_fabricator"))
     }
 }

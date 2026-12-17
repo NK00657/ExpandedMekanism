@@ -7,6 +7,8 @@ import io.github.nk00657.expandedmekanism.common.recipe.DistillationRecipe
 import io.github.nk00657.expandedmekanism.common.recipe.MeltingRecipe
 // ADDED: 重合反応槽レシピの登録のためPolymerizingRecipeをインポート
 import io.github.nk00657.expandedmekanism.common.recipe.PolymerizingRecipe
+// ADDED: 真空精密加工機レシピの登録のためPrecisionFabricatingRecipeをインポート
+import io.github.nk00657.expandedmekanism.common.recipe.PrecisionFabricatingRecipe
 import io.github.nk00657.expandedmekanism.common.recipe.ReductionRecipe
 import io.github.nk00657.expandedmekanism.common.recipe.ThermalCrackingRecipe
 import io.github.nk00657.expandedmekanism.common.recipe.VacuumArcRecipe
@@ -96,6 +98,17 @@ object ModRecipes {
 
     val VACUUM_ARC_SERIALIZER: RegistryObject<RecipeSerializer<VacuumArcRecipe>> =
         RECIPE_SERIALIZERS.register("vacuum_arc_melting") { VacuumArcRecipe.Serializer }
+
+    // ADDED: 真空精密加工機（Precision Fabricator）用のRecipeTypeとRecipeSerializerを登録
+    val PRECISION_FABRICATING_TYPE: RegistryObject<RecipeType<PrecisionFabricatingRecipe>> =
+        RECIPE_TYPES.register("precision_fabricating") {
+            object : RecipeType<PrecisionFabricatingRecipe> {
+                override fun toString(): String = "${ExpandedMekanism.MOD_ID}:precision_fabricating"
+            }
+        }
+
+    val PRECISION_FABRICATING_SERIALIZER: RegistryObject<RecipeSerializer<PrecisionFabricatingRecipe>> =
+        RECIPE_SERIALIZERS.register("precision_fabricating") { PrecisionFabricatingRecipe.Serializer }
 
     fun register(bus: IEventBus) {
         RECIPE_TYPES.register(bus)

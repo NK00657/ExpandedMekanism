@@ -8,6 +8,8 @@ import io.github.nk00657.expandedmekanism.client.gui.GuiMeltingFurnace
 import io.github.nk00657.expandedmekanism.client.gui.GuiOilPumpJack
 // ADDED: 重合反応槽GUI登録のためGuiPolymerizerをインポート
 import io.github.nk00657.expandedmekanism.client.gui.GuiPolymerizer
+// ADDED: 真空精密加工機GUI登録のためGuiPrecisionFabricatorをインポート
+import io.github.nk00657.expandedmekanism.client.gui.GuiPrecisionFabricator
 import io.github.nk00657.expandedmekanism.client.gui.GuiReductionFurnace
 import io.github.nk00657.expandedmekanism.client.gui.GuiThermalCracker
 import io.github.nk00657.expandedmekanism.client.gui.GuiVacuumArcFurnace
@@ -36,6 +38,8 @@ object ClientRegistration {
             MenuScreens.register(ModContainerTypes.VACUUM_ARC_FURNACE.get(), ::GuiVacuumArcFurnace)
             // ADDED: 排気ベント（Air Vent）のGUIスクリーンを紐付け
             MenuScreens.register(ModContainerTypes.AIR_VENT.get(), ::GuiAirVent)
+            // ADDED: 真空精密加工機（Precision Fabricator）のGUIスクリーンを紐付け
+            MenuScreens.register(ModContainerTypes.PRECISION_FABRICATOR.get(), ::GuiPrecisionFabricator)
         }
     }
 }

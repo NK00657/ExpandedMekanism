@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "tag": "forge:circuits/ultimate"
+    },
+    "E": {
+      "item": "expandedmekanism:extreme_alloy"
+    },
+    "H": {
+      "item": "expandedmekanism:expanded_casing"
+    },
+    "M": {
+      "item": "expandedmekanism:neodymium_magnet"
+    },
+    "P": {
+      "item": "expandedmekanism:high_pressure_packing"
+    },
+    "T": {
+      "item": "expandedmekanism:air_duct"
+    }
+  },
+  "pattern": [
+    "ECE",
+    "MHM",
+    "PTP"
+  ],
+  "result": {
+    "item": "expandedmekanism:precision_fabricator"
+  },
+  "show_notification": true
+}

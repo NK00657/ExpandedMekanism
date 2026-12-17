@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "mekanism:steel_casing"
+    },
+    "E": {
+      "item": "expandedmekanism:extreme_alloy"
+    },
+    "T": {
+      "item": "expandedmekanism:tungsten_carbide"
+    }
+  },
+  "pattern": [
+    "TET",
+    "ECE",
+    "TET"
+  ],
+  "result": {
+    "item": "expandedmekanism:expanded_casing"
+  },
+  "show_notification": true
+}

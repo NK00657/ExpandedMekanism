@@ -1,4 +1,4 @@
-// 1.20.1	2026-12-16T23:36:54.4004773	Tags for minecraft:block mod id expandedmekanism
+// 1.20.1	2026-12-17T21:26:20.5726837	Tags for minecraft:block mod id expandedmekanism
 56f75baa412dc1ef8ae706d623112338922b3bf5 data/forge/tags/blocks/ores.json
 301ad95a2c8926ddad40eb3be0ed33c35d159391 data/forge/tags/blocks/ores/magnesium.json
 8f2135a608b694cc18ec04649c318bb739ca9a03 data/forge/tags/blocks/ores/neodymium.json
@@ -18,6 +18,6 @@ b4273dcd505851bb780008cb36e9d7006e91a40b data/forge/tags/blocks/storage_blocks/r
 0e11a203908e9d8b83913e653331729a349dd88a data/forge/tags/blocks/storage_blocks/raw_tungsten.json
 7b37aa285b0f60acfcbe2d47cf07d4aa5ff50d8d data/forge/tags/blocks/storage_blocks/titanium.json
 3c32223e75f70b22382451c3ac62b4e29409cf50 data/forge/tags/blocks/storage_blocks/tungsten.json
-e2e038217b5094058a951d06911ca7fc06e7a069 data/minecraft/tags/blocks/mineable/pickaxe.json
+5cd0d90bfbcc93a70443ebc3a23741825124d76b data/minecraft/tags/blocks/mineable/pickaxe.json
 6e1db77c759d847509968ba1ed1d5cf69444694c data/minecraft/tags/blocks/needs_diamond_tool.json
 9f4cbe52044f0c6930bf4856160461fc9ce3f4ba data/minecraft/tags/blocks/needs_iron_tool.json

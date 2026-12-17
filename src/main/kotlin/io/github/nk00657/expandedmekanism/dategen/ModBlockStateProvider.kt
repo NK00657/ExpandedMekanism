@@ -37,8 +37,13 @@ class ModBlockStateProvider(
         allowMissingBlockTexture("melting_furnace")
         allowMissingBlockTexture("reduction_furnace")
         allowMissingBlockTexture("vacuum_arc_furnace")
+        // ADDED: T6拡張筐体・真空精密加工機の未作成テクスチャをDataGenで許容
+        allowMissingBlockTexture("expanded_casing")
+        allowMissingBlockTexture("precision_fabricator")
 
         simpleBlockWithItem(ModBlocks.WELL_CASING.block, cubeAll(ModBlocks.WELL_CASING.block))
+        // ADDED: T6拡張筐体・真空精密加工機のブロックステート・モデルを生成
+        simpleBlockWithItem(ModBlocks.EXPANDED_CASING.block, cubeAll(ModBlocks.EXPANDED_CASING.block))
 
         registerSimpleMachineBlock(ModBlocks.THERMAL_CRACKER.block, "thermal_cracker")
         registerSimpleMachineBlock(ModBlocks.POLYMERIZER.block, "polymerizer")
@@ -46,6 +51,7 @@ class ModBlockStateProvider(
         registerSimpleMachineBlock(ModBlocks.MELTING_FURNACE.block, "melting_furnace")
         registerSimpleMachineBlock(ModBlocks.REDUCTION_FURNACE.block, "reduction_furnace")
         registerSimpleMachineBlock(ModBlocks.VACUUM_ARC_FURNACE.block, "vacuum_arc_furnace")
+        registerSimpleMachineBlock(ModBlocks.PRECISION_FABRICATOR.block, "precision_fabricator")
         registerSimpleMachineBlock(ModBlocks.OIL_PUMPJACK.block, "oil_pumpjack")
         registerSimpleMachineBlock(ModBlocks.DISTILLATION_CONTROLLER.block, "distillation_controller")
         simpleBlockWithItem(ModBlocks.KEROSENE_HEATER.block, cubeAll(ModBlocks.KEROSENE_HEATER.block))

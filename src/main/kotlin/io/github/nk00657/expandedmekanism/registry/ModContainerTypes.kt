@@ -8,6 +8,8 @@ import io.github.nk00657.expandedmekanism.common.tile.machine.MeltingFurnaceBloc
 import io.github.nk00657.expandedmekanism.common.tile.machine.OilPumpJackBlockEntity
 // ADDED: 重合反応槽のContainerType登録のためインポート
 import io.github.nk00657.expandedmekanism.common.tile.machine.PolymerizerBlockEntity
+// ADDED: 真空精密加工機のContainerType登録のためインポート
+import io.github.nk00657.expandedmekanism.common.tile.machine.PrecisionFabricatorBlockEntity
 import io.github.nk00657.expandedmekanism.common.tile.machine.ReductionFurnaceBlockEntity
 import io.github.nk00657.expandedmekanism.common.tile.machine.ThermalCrackerBlockEntity
 import io.github.nk00657.expandedmekanism.common.tile.machine.VacuumArcFurnaceBlockEntity
@@ -50,6 +52,10 @@ object ModContainerTypes {
     // ADDED: 排気ベント（Air Vent）のContainerTypeを登録
     val AIR_VENT: ContainerTypeRegistryObject<MekanismTileContainer<AirVentBlockEntity>> =
         CONTAINER_TYPES.register(ModBlocks.AIR_VENT, AirVentBlockEntity::class.java)
+
+    // ADDED: 真空精密加工機（Precision Fabricator）のContainerTypeを登録
+    val PRECISION_FABRICATOR: ContainerTypeRegistryObject<MekanismTileContainer<PrecisionFabricatorBlockEntity>> =
+        CONTAINER_TYPES.register(ModBlocks.PRECISION_FABRICATOR, PrecisionFabricatorBlockEntity::class.java)
 
 
     fun register(bus: IEventBus) {

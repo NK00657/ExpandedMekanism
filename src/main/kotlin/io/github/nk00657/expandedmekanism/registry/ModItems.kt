@@ -72,6 +72,17 @@ object ModItems {
         Item(Item.Properties())
     }
 
+    // ADDED: T6「超越（Transcendent）」基盤アイテム2種（極限合金・超越制御回路）を登録
+    @Translation(ja = "極限合金", en = "Extreme Alloy")
+    val EXTREME_ALLOY: RegistryObject<Item> = ITEMS.register("extreme_alloy") {
+        Item(Item.Properties())
+    }
+
+    @Translation(ja = "超越制御回路", en = "Transcendent Control Circuit")
+    val TRANSCENDENT_CONTROL_CIRCUIT: RegistryObject<Item> = ITEMS.register("transcendent_control_circuit") {
+        Item(Item.Properties())
+    }
+
     // ADDED: 5種鉱石共通の8アイテム群をOreResource走査で一括登録（計40アイテム）
     val RAW_ORES: Map<OreResource, RegistryObject<Item>> = registerPerOre { "raw_${it.registryName}" }
     val INGOTS: Map<OreResource, RegistryObject<Item>> = registerPerOre { "${it.registryName}_ingot" }

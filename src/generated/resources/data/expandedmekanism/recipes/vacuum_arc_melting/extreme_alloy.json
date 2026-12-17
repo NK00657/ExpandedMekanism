@@ -1,0 +1,27 @@
+{
+  "type": "expandedmekanism:vacuum_arc_melting",
+  "duration": 160,
+  "heatConsumption": 300.0,
+  "ingredients": [
+    {
+      "ingredient": {
+        "tag": "forge:ingots/titanium"
+      }
+    },
+    {
+      "ingredient": {
+        "tag": "mekanism:alloys/atomic"
+      }
+    },
+    {
+      "ingredient": {
+        "tag": "forge:ingots/neodymium"
+      }
+    }
+  ],
+  "maxAir": 50,
+  "minTemperature": 2000.0,
+  "output": {
+    "item": "expandedmekanism:extreme_alloy"
+  }
+}

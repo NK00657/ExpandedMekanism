@@ -10,6 +10,8 @@ import io.github.nk00657.expandedmekanism.common.tile.machine.MeltingFurnaceBloc
 import io.github.nk00657.expandedmekanism.common.tile.machine.OilPumpJackBlockEntity
 // ADDED: 重合反応槽登録のためPolymerizerBlockEntityをインポート
 import io.github.nk00657.expandedmekanism.common.tile.machine.PolymerizerBlockEntity
+// ADDED: 真空精密加工機のBlockType定義のためPrecisionFabricatorBlockEntityをインポート
+import io.github.nk00657.expandedmekanism.common.tile.machine.PrecisionFabricatorBlockEntity
 import io.github.nk00657.expandedmekanism.common.tile.machine.ReductionFurnaceBlockEntity
 import io.github.nk00657.expandedmekanism.common.tile.machine.ThermalCrackerBlockEntity
 import io.github.nk00657.expandedmekanism.common.tile.machine.VacuumArcFurnaceBlockEntity
@@ -43,6 +45,10 @@ object ModBlockTypes {
     // ADDED: 排気ベント（Air Vent）の基本消費電力 (500 J/t = 200 FE/t) と最大蓄電容量 (100,000 J = 40,000 FE)
     private val AIR_VENT_ENERGY_USAGE: FloatingLong = FloatingLong.createConst(500.0)
     private val AIR_VENT_ENERGY_STORAGE: FloatingLong = FloatingLong.createConst(100_000.0)
+
+    // ADDED: 真空精密加工機（Precision Fabricator）の基本消費電力 (1,200 J/t = 480 FE/t) と最大蓄電容量 (480,000 J = 192,000 FE)
+    private val PRECISION_FABRICATOR_ENERGY_USAGE: FloatingLong = FloatingLong.createConst(1_200.0)
+    private val PRECISION_FABRICATOR_ENERGY_STORAGE: FloatingLong = FloatingLong.createConst(480_000.0)
 
     val WELL_CASING: BlockType = BlockTypeBuilder
         .createBlock(ExpandedLang.DESCRIPTION_WELL_CASING)
@@ -219,4 +225,29 @@ object ModBlockTypes {
         )
         .withSupportedUpgrades(EnumSet.of(Upgrade.SPEED, Upgrade.ENERGY))
         .build() as BlockTypeTile<AirVentBlockEntity>
+
+    // ADDED: T6〜T8共通の機械筐体「拡張筐体（Expanded Casing）」のBlockType定義
+    val EXPANDED_CASING: BlockType = BlockTypeBuilder
+        .createBlock(ILangEntry { "description.${ExpandedMekanism.MOD_ID}.expanded_casing" })
+        .build()
+
+    // ADDED: T6真空精密加工機（Precision Fabricator）のBlockTypeTile定義
+    @Suppress("UNCHECKED_CAST")
+    val PRECISION_FABRICATOR: BlockTypeTile<PrecisionFabricatorBlockEntity> = BlockTileBuilder
+        .createBlock(
+            { ModBlockEntities.PRECISION_FABRICATOR },
+            ILangEntry { "description.${ExpandedMekanism.MOD_ID}.precision_fabricator" }
+        )
+        .withGui { ModContainerTypes.PRECISION_FABRICATOR }
+        .withEnergyConfig({ PRECISION_FABRICATOR_ENERGY_USAGE }, { PRECISION_FABRICATOR_ENERGY_STORAGE })
+        .with(
+            Attributes.ACTIVE_LIGHT,
+            AttributeStateFacing(),
+            Attributes.INVENTORY,
+            Attributes.SECURITY,
+            Attributes.REDSTONE,
+            Attributes.COMPARATOR
+        )
+        .withSupportedUpgrades(EnumSet.of(Upgrade.SPEED, Upgrade.ENERGY))
+        .build() as BlockTypeTile<PrecisionFabricatorBlockEntity>
 }
