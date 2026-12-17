@@ -6,6 +6,7 @@
   "refmap": "expandedmekanism.refmap.json",
   "mixins": [
     "AccessorTileEntityRecipeMachine",
+    "ChemicalTankDecayMixin",
     "MixinMekanismBlockTypes",
     "MixinTileEntityPressurizedReactionChamber",
     "MixinTileEntityProgressMachine"

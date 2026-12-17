@@ -62,7 +62,7 @@ class VacuumArcFurnaceBlockEntity(
         const val DEFAULT_VACUUM_THRESHOLD = 50L
 
         // 2: 毎Tickの微少な大気流入量(mB/t) - 排気ダクトを接続していないと真空が徐々に破れる
-        private const val AIR_LEAK_PER_TICK = 2L
+        private const val AIR_LEAK_PER_TICK = 20L
 
         private const val NBT_AIR_STORED = "airStored"
 

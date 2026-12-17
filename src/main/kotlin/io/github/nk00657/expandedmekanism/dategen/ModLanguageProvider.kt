@@ -139,6 +139,9 @@ class ModLanguageProvider(
         // ADDED: 真空アーク溶解炉GUI用の翻訳生成
         addVacuumGuiTranslations()
 
+        // ADDED: 排気ベントGUI用の翻訳生成
+        addAirVentGuiTranslations()
+
         // ADDED: 新鉱石5種（ブロック・アイテム・スラリー）の翻訳一括生成
         addOreTranslations()
     }
@@ -252,6 +255,33 @@ class ModLanguageProvider(
             add(ExpandedLang.GUI_VACUUM_AIR.translationKey, "Air: %1\$s / <= %2\$s mB")
             add(ExpandedLang.GUI_VACUUM_STATUS_OK.translationKey, "Vacuum: OK")
             add(ExpandedLang.GUI_VACUUM_STATUS_HIGH.translationKey, "Vacuum: LOW")
+        }
+    }
+
+    /**
+     * 排気ベントのGUI表示用翻訳を登録する。
+     */
+    private fun addAirVentGuiTranslations() {
+        if (isJapanese) {
+            add("container.${ExpandedMekanism.MOD_ID}.air_vent", "排気ベント")
+            add(ExpandedLang.GUI_AIR_VENT_STATUS_ACTIVE.translationKey, "状態: 稼働中")
+            add(ExpandedLang.GUI_AIR_VENT_STATUS_NO_POWER.translationKey, "状態: 電力不足")
+            add(ExpandedLang.GUI_AIR_VENT_STATUS_IDLE.translationKey, "状態: 待機中")
+            add(ExpandedLang.GUI_AIR_VENT_EXHAUST_RATE.translationKey, "排気: %1\$s mB/t")
+            add(ExpandedLang.GUI_AIR_VENT_ENERGY_USAGE.translationKey, "消費: %1\$s/t")
+            add(ExpandedLang.GUI_AIR_VENT_AIR_STORED.translationKey, "空気: %1\$s / %2\$s mB")
+            add(ExpandedLang.GUI_AIR_VENT_MAX_RATE.translationKey, "最大排気レート: %1\$s mB/t")
+            add(ExpandedLang.GUI_AIR_VENT_TOTAL_EXHAUSTED.translationKey, "累計排気量: %1\$s mB")
+        } else {
+            add("container.${ExpandedMekanism.MOD_ID}.air_vent", "Air Vent")
+            add(ExpandedLang.GUI_AIR_VENT_STATUS_ACTIVE.translationKey, "Status: Active")
+            add(ExpandedLang.GUI_AIR_VENT_STATUS_NO_POWER.translationKey, "Status: No Power")
+            add(ExpandedLang.GUI_AIR_VENT_STATUS_IDLE.translationKey, "Status: Idle")
+            add(ExpandedLang.GUI_AIR_VENT_EXHAUST_RATE.translationKey, "Exhaust: %1\$s mB/t")
+            add(ExpandedLang.GUI_AIR_VENT_ENERGY_USAGE.translationKey, "Power: %1\$s/t")
+            add(ExpandedLang.GUI_AIR_VENT_AIR_STORED.translationKey, "Air: %1\$s / %2\$s mB")
+            add(ExpandedLang.GUI_AIR_VENT_MAX_RATE.translationKey, "Max Exhaust Rate: %1\$s mB/t")
+            add(ExpandedLang.GUI_AIR_VENT_TOTAL_EXHAUSTED.translationKey, "Total Exhausted: %1\$s mB")
         }
     }
 

@@ -79,7 +79,7 @@ SPS（反物質）を作ったあとの「で、この反物質何に使うの�
 
 ### 6. 他Mod連携（5倍化ラインへの統合） 没
 
-* Createの黄銅（Brass）や亜鉛（Zinc）、他Modの銀、鉛、ニッケル、アルミニウム等をMekanismの鉱石スラリ（Slurry）システムに流し込めるようにする（Datapack/KubeJS任せにせず、Mod本体側で完全サポート）<-MekanismMoreProcessingがあるため実装しない
+* ~~Createの黄銅（Brass）や亜鉛（Zinc）、他Modの銀、鉛、ニッケル、アルミニウム等をMekanismの鉱石スラリ（Slurry）システムに流し込めるようにする（Datapack/KubeJS任せにせず、Mod本体側で完全サポート）~~<-MekanismMoreProcessingがあるため実装しない
 
 ---
 

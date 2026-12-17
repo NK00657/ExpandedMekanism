@@ -33,7 +33,16 @@ enum class ExpandedLang(
     JEI_MAX_AIR("jei", "max_air"),
     GUI_VACUUM_AIR("gui", "vacuum.air"),
     GUI_VACUUM_STATUS_OK("gui", "vacuum.status_ok"),
-    GUI_VACUUM_STATUS_HIGH("gui", "vacuum.status_high");
+    GUI_VACUUM_STATUS_HIGH("gui", "vacuum.status_high"),
+    // ADDED: 排気ベントGUI用のステータス・排気レート・消費電力翻訳キー
+    GUI_AIR_VENT_STATUS_ACTIVE("gui", "air_vent.status_active"),
+    GUI_AIR_VENT_STATUS_NO_POWER("gui", "air_vent.status_no_power"),
+    GUI_AIR_VENT_STATUS_IDLE("gui", "air_vent.status_idle"),
+    GUI_AIR_VENT_EXHAUST_RATE("gui", "air_vent.exhaust_rate"),
+    GUI_AIR_VENT_ENERGY_USAGE("gui", "air_vent.energy_usage"),
+    GUI_AIR_VENT_AIR_STORED("gui", "air_vent.air_stored"),
+    GUI_AIR_VENT_MAX_RATE("gui", "air_vent.max_rate"),
+    GUI_AIR_VENT_TOTAL_EXHAUSTED("gui", "air_vent.total_exhausted");
     //DESCRIPTION_DISTILLATION_CONTROLLER("description","distillation_controller");
 
 

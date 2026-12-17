@@ -40,6 +40,7 @@ import java.util.EnumMap
  * MekanismのPressurizedTubeは継承せず、独立したBaseEntityBlockとして軽量実装している。
  * 中心コア（6x6x6）と、隣接AIR_DUCT_HANDLERを検知した方向へ伸びるアーム（6x6x5）を動的に接続・描画する。
  */
+@Suppress("DEPRECATION")
 class AirDuctBlock(properties: Properties) : BaseEntityBlock(properties) {
 
     init {
@@ -225,6 +226,7 @@ class AirDuctBlock(properties: Properties) : BaseEntityBlock(properties) {
         val SIDE_PROPERTIES: EnumMap<Direction, EnumProperty<AirDuctMode>> =
             EnumMap<Direction, EnumProperty<AirDuctMode>>(Direction::class.java).apply {
                 for (dir in Direction.entries) {
+                    // MODIFIED: BlockStateプロパティ名は小文字([a-z0-9_])のみ許可されるためdir.getName()を使用
                     put(dir, EnumProperty.create(dir.getName(), AirDuctMode::class.java))
                 }
             }

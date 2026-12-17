@@ -1,6 +1,7 @@
 package io.github.nk00657.expandedmekanism.client
 
 import io.github.nk00657.expandedmekanism.ExpandedMekanism
+import io.github.nk00657.expandedmekanism.client.gui.GuiAirVent
 import io.github.nk00657.expandedmekanism.client.gui.GuiChlorinationReactor
 import io.github.nk00657.expandedmekanism.client.gui.GuiDistillationController
 import io.github.nk00657.expandedmekanism.client.gui.GuiMeltingFurnace
@@ -33,6 +34,8 @@ object ClientRegistration {
             MenuScreens.register(ModContainerTypes.MELTING_FURNACE.get(), ::GuiMeltingFurnace)
             MenuScreens.register(ModContainerTypes.REDUCTION_FURNACE.get(), ::GuiReductionFurnace)
             MenuScreens.register(ModContainerTypes.VACUUM_ARC_FURNACE.get(), ::GuiVacuumArcFurnace)
+            // ADDED: 排気ベント（Air Vent）のGUIスクリーンを紐付け
+            MenuScreens.register(ModContainerTypes.AIR_VENT.get(), ::GuiAirVent)
         }
     }
 }

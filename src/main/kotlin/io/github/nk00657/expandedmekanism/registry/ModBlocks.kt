@@ -3,8 +3,8 @@ package io.github.nk00657.expandedmekanism.registry
 import io.github.nk00657.expandedmekanism.ExpandedMekanism
 // ADDED: 鉱石5種の一括ブロック登録のためOreResourceとSoundType/BlockBehaviourをインポート
 import io.github.nk00657.expandedmekanism.common.block.AirDuctBlock
-import io.github.nk00657.expandedmekanism.common.block.AirVentBlock
 import io.github.nk00657.expandedmekanism.common.resource.OreResource
+import io.github.nk00657.expandedmekanism.common.tile.duct.AirVentBlockEntity
 import io.github.nk00657.expandedmekanism.common.tile.machine.ChlorinationReactorBlockEntity
 import io.github.nk00657.expandedmekanism.common.tile.machine.DistillationControllerBlockEntity
 import io.github.nk00657.expandedmekanism.common.tile.machine.KeroseneHeaterBlockEntity
@@ -208,22 +208,24 @@ object ModBlocks {
             )
         }
 
+    // MODIFIED: 排気ベントをBlockTileModel + ItemBlockMachine構成へ移行（電力・アップグレード・GUI・セキュリティ・RS制御対応）
     @Translation(
         ja = "排気ベント",
         en = "Air Vent",
-        descJa = "空気ダクトから送られた空気を大気中へ逃がして破棄する終端ブロック。",
-        descEn = "Terminal exhaust vent that releases air delivered from air ducts into the atmosphere."
+        descJa = "空気ダクトから送られた空気を電力を消費して大気中へ排気する機械。",
+        descEn = "Exhausts air delivered from air ducts into the atmosphere using electrical power."
     )
-    val AIR_VENT: BlockRegistryObject<AirVentBlock, BlockItem> =
-        BLOCKS.register("air_vent") {
-            // 3.5f: 金属機械筐体相当の硬さ, 9.0f: 爆破耐性
-            AirVentBlock(
-                BlockBehaviour.Properties.of()
-                    .strength(3.5f, 9.0f)
-                    .sound(SoundType.METAL)
-                    .requiresCorrectToolForDrops()
-            )
-        }
+    val AIR_VENT: BlockRegistryObject<BlockTile.BlockTileModel<AirVentBlockEntity, BlockTypeTile<AirVentBlockEntity>>, ItemBlockMachine> =
+        BLOCKS.register(
+            "air_vent",
+            {
+                // 3.5f: 金属機械筐体相当の硬さ, 9.0f: 爆破耐性
+                BlockTile.BlockTileModel(ModBlockTypes.AIR_VENT) { props ->
+                    props.strength(3.5f, 9.0f).requiresCorrectToolForDrops()
+                }
+            },
+            ::ItemBlockMachine
+        )
 
     // ADDED: 新鉱石5種（OreResource）に対応する20ブロックを一括登録
     val ORES: Map<OreResource, BlockRegistryObject<Block, BlockItem>> =

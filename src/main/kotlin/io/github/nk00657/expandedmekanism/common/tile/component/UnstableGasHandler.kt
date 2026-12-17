@@ -36,47 +36,25 @@ data class UnstableGasDecayResult(
 object UnstableGasHandler {
 
     /**
-     * 指定した Mekanism 機械が保持する全ガスタンクを走査し、不安定ガスの減衰処理を実行する。
+     * 指定した機械の熱ハンドラ・乱数源を用いて、走査対象タンク群に対して不安定ガスの減衰処理を実行する。
+     * 材料の搬入タンクを誤って減衰させないよう、呼び出し側で走査対象タンク（出力タンクやバッファタンク等）を明示指定する。
      *
-     * @param tile 対象の機械 TileEntity（`ExpandedTileEntity` や `TileEntityConfigurableMachine` 等）
-     * @param wasteGasTank 減衰時の副生ガスを格納する出力用廃ガスタンク（存在しない場合は null）
+     * @param tile 乱数源および熱ハンドラ（`IHeatHandler`）の参照元となる機械 TileEntity
+     * @param sourceTanks 減衰走査の対象とする `IChemicalTank` の一覧（入力タンクは除外すること）
+     * @param decayByproductTank 減衰副産物（塩化水素等）の注入先となる専用廃ガスタンク（不要な場合は null）
      * @return 今Tickの減衰・副生・発熱の集計結果
      */
     @JvmStatic
     @JvmOverloads
     fun tickDecay(
         tile: TileEntityMekanism,
-        wasteGasTank: IGasTank? = null
+        sourceTanks: Iterable<IChemicalTank<*, *>>,
+        decayByproductTank: IGasTank? = null
     ): UnstableGasDecayResult {
         val currentLevel = tile.level ?: return UnstableGasDecayResult.EMPTY
         // クライアント側での誤呼び出しによる表示用タンクとの不整合を防止
         if (currentLevel.isClientSide) return UnstableGasDecayResult.EMPTY
         if (!tile.canHandleGas()) return UnstableGasDecayResult.EMPTY
-
-        val gasTanks = tile.getGasTanks(null)
-        if (gasTanks.isEmpty()) return UnstableGasDecayResult.EMPTY
-
-        return tickDecay(tile, gasTanks, wasteGasTank)
-    }
-
-    /**
-     * 指定した機械の熱ハンドラ・乱数源を用いて、任意のケミカルタンク群に対して不安定ガスの減衰処理を実行する。
-     * 外部パイプ非公開の内部タンクを含めて減衰させたい機械向け。
-     *
-     * @param tile 乱数源および熱ハンドラ（`IHeatHandler`）の参照元となる機械 TileEntity
-     * @param tanks 走査対象となる `IChemicalTank` の一覧
-     * @param wasteGasTank 減衰時の副生ガスを格納する出力用廃ガスタンク（存在しない場合は null）
-     * @return 今Tickの減衰・副生・発熱の集計結果
-     */
-    @JvmStatic
-    @JvmOverloads
-    fun tickDecay(
-        tile: TileEntityMekanism,
-        tanks: Iterable<IChemicalTank<*, *>>,
-        wasteGasTank: IGasTank? = null
-    ): UnstableGasDecayResult {
-        val currentLevel = tile.level ?: return UnstableGasDecayResult.EMPTY
-        if (currentLevel.isClientSide) return UnstableGasDecayResult.EMPTY
 
         // TileEntityMekanism は ITileHeatHandler (IHeatHandler 継承) のため、熱キャパシタ保持時のみ熱加算対象とする
         val heatHandler: IHeatHandler? = if (tile.canHandleHeat() && tile.heatCapacitorCount > 0) {
@@ -85,33 +63,33 @@ object UnstableGasHandler {
             null
         }
 
-        return tickDecay(tanks, currentLevel.random, wasteGasTank, heatHandler)
+        return tickDecay(sourceTanks, currentLevel.random, decayByproductTank, heatHandler)
     }
 
     /**
-     * 任意の `IChemicalTank` 群・乱数源・廃ガスタンク・熱ハンドラに対して直接減衰処理を実行するコア関数。
+     * 任意の `IChemicalTank` 群・乱数源・専用廃ガスタンク・熱ハンドラに対して直接減衰処理を実行するコア関数。
      * 貯蔵率 `ratio = stored / capacity` の二乗カーブ（`baseDecayRate * ratio^2`）を用いることで、
      * パイプ直結で即座に流れている低貯蔵状態では減衰を極小に抑え、大量貯蔵時ほど急速に分解させる。
      *
-     * @param tanks 走査対象のケミカルタンク一覧
+     * @param sourceTanks 減衰走査の対象とするケミカルタンク一覧
      * @param random 確率的端数丸めに使用する乱数源
-     * @param wasteGasTank 副生ガスの格納先タンク（不要または未接続の場合は null）
+     * @param decayByproductTank 減衰副産物の注入先となる専用廃ガスタンク（不要または単一タンク等で置換を行わない場合は null）
      * @param heatHandler 廃熱の加算先ハンドラ（熱を扱わない場合は null）
      * @return 今Tickの減衰・副生・発熱の集計結果
      */
     @JvmStatic
     @JvmOverloads
     fun tickDecay(
-        tanks: Iterable<IChemicalTank<*, *>>,
+        sourceTanks: Iterable<IChemicalTank<*, *>>,
         random: RandomSource,
-        wasteGasTank: IGasTank? = null,
+        decayByproductTank: IGasTank? = null,
         heatHandler: IHeatHandler? = null
     ): UnstableGasDecayResult {
         var totalDecayed = 0L
         var totalByproduct = 0L
         var totalHeat = 0.0
 
-        for (tank in tanks) {
+        for (tank in sourceTanks) {
             val stored = tank.stored
             val capacity = tank.capacity
             if (stored <= 0L || capacity <= 0L) continue
@@ -134,28 +112,29 @@ object UnstableGasHandler {
             if (actualDecayed <= 0L) continue
             totalDecayed += actualDecayed
 
-            // 副生ガスの追加（同一タンクへの再挿入による不整合や空ガス・0比率を除外）
+            // 減衰副産物の追加（専用廃ガスタンクが指定されている場合のみ注入し、未指定時は純粋な消滅のみとする）
+            // また、同一タンクへの再挿入による無限ループや空ガス・0比率を除外する
             val byproduct = attribute.byproductGas?.get()
             if (byproduct != null &&
                 !byproduct.isEmptyType &&
-                wasteGasTank != null &&
-                wasteGasTank !== tank &&
+                decayByproductTank != null &&
+                decayByproductTank !== tank &&
                 attribute.byproductRatio > 0.0
             ) {
                 val expectedByproduct = actualDecayed.toDouble() * attribute.byproductRatio
                 val byproductAmount = sampleStochasticAmount(expectedByproduct, random)
                 if (byproductAmount > 0L) {
-                    val remainder = wasteGasTank.insert(
+                    val remainder = decayByproductTank.insert(
                         GasStack(byproduct, byproductAmount),
                         Action.EXECUTE,
                         AutomationType.INTERNAL
                     )
-                    // 廃ガスタンクが満杯で入りきらなかった余剰分は大気散逸扱いとして減衰自体は止めない
+                    // 専用廃ガスタンクが満杯で入りきらなかった超過分は大気散逸（破棄）扱いとし、レシピ進行を止めない
                     totalByproduct += (byproductAmount - remainder.amount).coerceAtLeast(0L)
                 }
             }
 
-            // 廃熱の加算
+            // 廃熱の加算（専用廃ガスタンクが満杯でも実際の減衰量に応じた heatPerDecay 相当の廃熱は加算する）
             if (attribute.heatPerDecay > 0.0 && heatHandler != null) {
                 val heatGenerated = actualDecayed.toDouble() * attribute.heatPerDecay
                 if (heatGenerated > 0.0) {

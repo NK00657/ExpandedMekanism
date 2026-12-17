@@ -1,47 +1,32 @@
 package io.github.nk00657.expandedmekanism.dategen
 
-import io.github.nk00657.expandedmekanism.ExpandedMekanism
 // ADDED: 鉱石5種・ブロック・スラリー参照のためOreResource/ModBlocks/ModSlurriesとMekanism 5倍化レシピビルダー群をインポート
-import io.github.nk00657.expandedmekanism.common.resource.OreResource
-import io.github.nk00657.expandedmekanism.registry.ModBlocks
-import io.github.nk00657.expandedmekanism.registry.ModFluids
-import io.github.nk00657.expandedmekanism.registry.ModGases
 // ADDED: 蒸留塔レシピのアイテム出力(PETROLEUM_COKE)参照のためModItemsとItemStackをインポート
-import io.github.nk00657.expandedmekanism.registry.ModItems
-import io.github.nk00657.expandedmekanism.registry.ModSlurries
+// ADDED: 重合レシピのETHENE参照と鋼鉄インゴットタグ参照のためMekanismGases/MekanismTagsをインポート
+// ADDED: 作業台クラフトレシピ生成のためRecipeCategoryとShapedRecipeBuilderをインポート
+import io.github.nk00657.expandedmekanism.ExpandedMekanism
+import io.github.nk00657.expandedmekanism.common.resource.OreResource
+import io.github.nk00657.expandedmekanism.registry.*
 import mekanism.api.chemical.slurry.SlurryStack
-import mekanism.api.datagen.recipe.builder.ChemicalCrystallizerRecipeBuilder
-import mekanism.api.datagen.recipe.builder.ChemicalDissolutionRecipeBuilder
-import mekanism.api.datagen.recipe.builder.FluidSlurryToSlurryRecipeBuilder
-import mekanism.api.datagen.recipe.builder.ItemStackChemicalToItemStackRecipeBuilder
-import mekanism.api.datagen.recipe.builder.ItemStackToItemStackRecipeBuilder
-import mekanism.api.datagen.recipe.builder.PressurizedReactionRecipeBuilder
-import mekanism.api.datagen.recipe.builder.RotaryRecipeBuilder
+import mekanism.api.datagen.recipe.builder.*
 import mekanism.api.math.FloatingLong
 import mekanism.api.recipes.ingredients.creator.IngredientCreatorAccess
-// ADDED: 重合レシピのETHENE参照と鋼鉄インゴットタグ参照のためMekanismGases/MekanismTagsをインポート
 import mekanism.common.registries.MekanismBlocks
 import mekanism.common.registries.MekanismGases
 import mekanism.common.registries.MekanismItems
 import mekanism.common.tags.MekanismTags
-import net.minecraft.world.level.block.Blocks
-import net.minecraftforge.common.Tags
 import net.minecraft.data.PackOutput
-import net.minecraft.data.recipes.FinishedRecipe
-// ADDED: 作業台クラフトレシピ生成のためRecipeCategoryとShapedRecipeBuilderをインポート
-import net.minecraft.data.recipes.RecipeCategory
-import net.minecraft.data.recipes.RecipeProvider
-import net.minecraft.data.recipes.ShapedRecipeBuilder
-import net.minecraft.data.recipes.ShapelessRecipeBuilder
-import net.minecraft.data.recipes.SimpleCookingRecipeBuilder
+import net.minecraft.data.recipes.*
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.tags.FluidTags
 import net.minecraft.tags.ItemTags
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.crafting.Ingredient
+import net.minecraft.world.level.block.Blocks
 import net.minecraftforge.fluids.FluidStack
 import java.util.function.Consumer
 
+@Suppress("DEPRECATION")
 class ModRecipeProvider(
     output: PackOutput
 ) : RecipeProvider(output){

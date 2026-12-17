@@ -58,10 +58,11 @@ class ChlorinationReactorBlockEntity(
         // 10_000: 入出力ガスタンクの最大容量(mB)
         private const val GAS_TANK_CAPACITY = 10_000L
 
-        // 36, 17 / 36, 53: 主入力（鉱石・粉）および補助入力（炭素源）スロットのGUI座標(px)
-        private const val MAIN_INPUT_SLOT_X = 36
+        // 30, 17 / 30, 53: 主入力（鉱石・粉）および補助入力（炭素源）スロットのGUI座標(px)
+        // MODIFIED: 出力側3タンク（主出力・副生・専用廃ガス）を収めるためX座標を左へ寄せる
+        private const val MAIN_INPUT_SLOT_X = 30
         private const val MAIN_INPUT_SLOT_Y = 17
-        private const val CARBON_INPUT_SLOT_X = 36
+        private const val CARBON_INPUT_SLOT_X = 30
         private const val CARBON_INPUT_SLOT_Y = 53
     }
 
@@ -91,6 +92,10 @@ class ChlorinationReactorBlockEntity(
     lateinit var byproductGasTank: IGasTank
         private set
 
+    // ADDED: 不安定ガス減衰の副産物（塩化水素等）のみを受け入れる専用廃ガスタンク
+    lateinit var decayWasteGasTank: IGasTank
+        private set
+
     init {
         attachHeatComponent(this)
         configComponent = TileComponentConfig(this, TransmissionType.ITEM, TransmissionType.GAS)
@@ -110,15 +115,20 @@ class ChlorinationReactorBlockEntity(
             gasConfig.addSlotInfo(DataType.INPUT, GasSlotInfo(true, false, inputGasTank))
             gasConfig.addSlotInfo(DataType.OUTPUT_1, GasSlotInfo(false, true, outputGasTank))
             gasConfig.addSlotInfo(DataType.OUTPUT_2, GasSlotInfo(false, true, byproductGasTank))
+            // ADDED: 専用廃ガスタンクは EXTRA（黄色）に割り当て、外部からは EXTRACT のみ許可（自動搬出は行わない）
+            gasConfig.addSlotInfo(DataType.EXTRA, GasSlotInfo(false, true, decayWasteGasTank))
             gasConfig.fill(DataType.INPUT)
             gasConfig.setDataType(DataType.OUTPUT_1, RelativeSide.RIGHT)
             gasConfig.setDataType(DataType.OUTPUT_2, RelativeSide.LEFT)
+            // 背面を専用廃ガスのデフォルト排気面に設定し、レシピ副生タンクと干渉せず引き抜けるようにする
+            gasConfig.setDataType(DataType.EXTRA, RelativeSide.BACK)
             gasConfig.isEjecting = true
         }
 
         ejectorComponent = TileComponentEjector(this)
         ejectorComponent.setOutputData(configComponent, TransmissionType.GAS)
-            .setCanTankEject { tank -> tank !== inputGasTank }
+            // MODIFIED: 入力タンクに加え、EXTRA割り当ての専用廃ガスタンクも自動搬出対象から除外する
+            .setCanTankEject { tank -> tank !== inputGasTank && tank !== decayWasteGasTank }
     }
 
     override fun getInitialHeatCapacitors(
@@ -175,10 +185,14 @@ class ChlorinationReactorBlockEntity(
         )
         outputGasTank = ChemicalTankBuilder.GAS.output(GAS_TANK_CAPACITY, listener)
         byproductGasTank = ChemicalTankBuilder.GAS.output(GAS_TANK_CAPACITY, listener)
+        // ADDED: outputタンクは内部挿入(INTERNAL)のみ許可・外部からはEXTRACTのみ許可する設定になる
+        decayWasteGasTank = ChemicalTankBuilder.GAS.output(GAS_TANK_CAPACITY, listener)
 
         builder.addTank(inputGasTank)
         builder.addTank(outputGasTank)
         builder.addTank(byproductGasTank)
+        // 後方互換のため既存3タンクの後ろ（インデックス3）に追加する
+        builder.addTank(decayWasteGasTank)
         return builder.build()
     }
 
@@ -194,8 +208,14 @@ class ChlorinationReactorBlockEntity(
 
         tickHeat(this)
 
-        // 出力ガスタンク（粗四塩化チタン等）に不安定ガス減衰を毎Tick適用し、副生ガス・廃熱を処理する
-        UnstableGasHandler.tickDecay(this, listOf(outputGasTank), byproductGasTank)
+        // MODIFIED: 出力ガスタンク（粗四塩化チタン等）のみを走査対象とし、
+        // 減衰副産物（塩化水素等）はレシピ副生タンクではなく専用廃ガスタンク(decayWasteGasTank)へ分離注入する。
+        // 入力ガスタンク(inputGasTank)は材料保護のため走査対象から除外する。
+        UnstableGasHandler.tickDecay(
+            tile = this,
+            sourceTanks = listOf(outputGasTank),
+            decayByproductTank = decayWasteGasTank
+        )
 
         if (MekanismUtils.canFunction(this)) {
             processChlorination()

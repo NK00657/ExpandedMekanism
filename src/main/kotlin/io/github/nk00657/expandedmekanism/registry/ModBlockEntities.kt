@@ -57,9 +57,9 @@ object ModBlockEntities {
             .serverTicker(AirDuctBlockEntity::tickServer)
             .build()
 
+    // MODIFIED: BlockTileModel移行に伴い標準のregister（TileEntityMekanism::tickServer連携）を使用
     val AIR_VENT: TileEntityTypeRegistryObject<AirVentBlockEntity> =
-        BLOCK_ENTITIES.builder(ModBlocks.AIR_VENT, ::AirVentBlockEntity)
-            .build()
+        BLOCK_ENTITIES.register(ModBlocks.AIR_VENT, ::AirVentBlockEntity)
 
     fun register(bus: IEventBus) {
         BLOCK_ENTITIES.register(bus)

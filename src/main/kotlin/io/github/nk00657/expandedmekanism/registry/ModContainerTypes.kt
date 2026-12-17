@@ -1,6 +1,7 @@
 package io.github.nk00657.expandedmekanism.registry
 
 import io.github.nk00657.expandedmekanism.ExpandedMekanism
+import io.github.nk00657.expandedmekanism.common.tile.duct.AirVentBlockEntity
 import io.github.nk00657.expandedmekanism.common.tile.machine.ChlorinationReactorBlockEntity
 import io.github.nk00657.expandedmekanism.common.tile.machine.DistillationControllerBlockEntity
 import io.github.nk00657.expandedmekanism.common.tile.machine.MeltingFurnaceBlockEntity
@@ -45,6 +46,10 @@ object ModContainerTypes {
 
     val VACUUM_ARC_FURNACE: ContainerTypeRegistryObject<MekanismTileContainer<VacuumArcFurnaceBlockEntity>> =
         CONTAINER_TYPES.register(ModBlocks.VACUUM_ARC_FURNACE, VacuumArcFurnaceBlockEntity::class.java)
+
+    // ADDED: 排気ベント（Air Vent）のContainerTypeを登録
+    val AIR_VENT: ContainerTypeRegistryObject<MekanismTileContainer<AirVentBlockEntity>> =
+        CONTAINER_TYPES.register(ModBlocks.AIR_VENT, AirVentBlockEntity::class.java)
 
 
     fun register(bus: IEventBus) {

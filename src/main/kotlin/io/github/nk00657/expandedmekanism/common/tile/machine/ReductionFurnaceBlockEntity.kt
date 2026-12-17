@@ -3,7 +3,6 @@ package io.github.nk00657.expandedmekanism.common.tile.machine
 import io.github.nk00657.expandedmekanism.common.recipe.ReductionRecipe
 import io.github.nk00657.expandedmekanism.common.tile.component.HeatMachineDelegate
 import io.github.nk00657.expandedmekanism.common.tile.component.IExpandedHeatMachine
-import io.github.nk00657.expandedmekanism.common.tile.component.UnstableGasHandler
 import io.github.nk00657.expandedmekanism.registry.ModBlocks
 import io.github.nk00657.expandedmekanism.registry.ModRecipes
 import mekanism.api.Action
@@ -49,7 +48,7 @@ import net.minecraftforge.fluids.FluidStack
 /**
  * 還元炉（Reduction Furnace）のBlockEntity。
  * 精製四塩化チタンガスと溶融マグネシウム等を高温・電力下で還元反応させ、スポンジチタンや副生溶融塩を生成する汎用化学還元機械。
- * 入力ガスタンクに対して毎Tick UnstableGasHandler.tickDecay を適用する。
+ * 材料として搬入された入力ガスタンクは不安定ガス減衰の対象外とし、消費前に分解されないようにする。
  */
 class ReductionFurnaceBlockEntity(
     pos: BlockPos,
@@ -208,8 +207,8 @@ class ReductionFurnaceBlockEntity(
 
         tickHeat(this)
 
-        // 入力ガスタンクの不安定ガス（精製四塩化チタン等）を毎Tick減衰・発熱させる
-        UnstableGasHandler.tickDecay(this, listOf(inputGasTank))
+        // MODIFIED: 還元炉の入力ガスタンク(inputGasTank)は材料（搬入側）のため、
+        // UnstableGasHandler.tickDecay の走査対象から除外し、反応消費前に精製四塩化チタン等が分解されるのを防ぐ。
 
         if (MekanismUtils.canFunction(this)) {
             processReduction()

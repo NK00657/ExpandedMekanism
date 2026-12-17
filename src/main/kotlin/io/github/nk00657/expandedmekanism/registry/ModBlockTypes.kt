@@ -1,6 +1,8 @@
 package io.github.nk00657.expandedmekanism.registry
 
+import io.github.nk00657.expandedmekanism.ExpandedMekanism
 import io.github.nk00657.expandedmekanism.common.ExpandedLang
+import io.github.nk00657.expandedmekanism.common.tile.duct.AirVentBlockEntity
 import io.github.nk00657.expandedmekanism.common.tile.machine.ChlorinationReactorBlockEntity
 import io.github.nk00657.expandedmekanism.common.tile.machine.DistillationControllerBlockEntity
 import io.github.nk00657.expandedmekanism.common.tile.machine.KeroseneHeaterBlockEntity
@@ -37,6 +39,10 @@ object ModBlockTypes {
     // ADDED: 真空アーク溶解炉（Vacuum Arc Furnace）の基本消費電力 (1,000 J/t) と最大蓄電容量 (400,000 J)
     private val VACUUM_ARC_ENERGY_USAGE: FloatingLong = FloatingLong.createConst(1_000.0)
     private val VACUUM_ARC_ENERGY_STORAGE: FloatingLong = FloatingLong.createConst(400_000.0)
+
+    // ADDED: 排気ベント（Air Vent）の基本消費電力 (500 J/t = 200 FE/t) と最大蓄電容量 (100,000 J = 40,000 FE)
+    private val AIR_VENT_ENERGY_USAGE: FloatingLong = FloatingLong.createConst(500.0)
+    private val AIR_VENT_ENERGY_STORAGE: FloatingLong = FloatingLong.createConst(100_000.0)
 
     val WELL_CASING: BlockType = BlockTypeBuilder
         .createBlock(ExpandedLang.DESCRIPTION_WELL_CASING)
@@ -194,4 +200,23 @@ object ModBlockTypes {
         )
         .withSupportedUpgrades(EnumSet.of(Upgrade.SPEED, Upgrade.ENERGY, Upgrade.MUFFLING))
         .build() as BlockTypeTile<VacuumArcFurnaceBlockEntity>
+
+    // ADDED: 排気ベント（Air Vent）のBlockTypeTile定義
+    @Suppress("UNCHECKED_CAST")
+    val AIR_VENT: BlockTypeTile<AirVentBlockEntity> = BlockTileBuilder
+        .createBlock(
+            { ModBlockEntities.AIR_VENT },
+            ILangEntry { "description.${ExpandedMekanism.MOD_ID}.air_vent" }
+        )
+        .withGui { ModContainerTypes.AIR_VENT }
+        .withEnergyConfig({ AIR_VENT_ENERGY_USAGE }, { AIR_VENT_ENERGY_STORAGE })
+        .with(
+            Attributes.ACTIVE_LIGHT,
+            Attributes.INVENTORY,
+            Attributes.SECURITY,
+            Attributes.REDSTONE,
+            Attributes.COMPARATOR
+        )
+        .withSupportedUpgrades(EnumSet.of(Upgrade.SPEED, Upgrade.ENERGY))
+        .build() as BlockTypeTile<AirVentBlockEntity>
 }
