@@ -1,0 +1,21 @@
+{
+  "type": "mekanism:reaction",
+  "duration": 100,
+  "energyRequired": 1000,
+  "fluidInput": {
+    "amount": 200,
+    "fluid": "expandedmekanism:naphtha"
+  },
+  "gasInput": {
+    "amount": 100,
+    "gas": "expandedmekanism:ethane"
+  },
+  "itemInput": {
+    "ingredient": {
+      "tag": "forge:sand"
+    }
+  },
+  "itemOutput": {
+    "item": "expandedmekanism:aerogel"
+  }
+}

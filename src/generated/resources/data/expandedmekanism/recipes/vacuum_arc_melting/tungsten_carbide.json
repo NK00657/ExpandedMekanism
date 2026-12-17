@@ -1,0 +1,22 @@
+{
+  "type": "expandedmekanism:vacuum_arc_melting",
+  "duration": 140,
+  "heatConsumption": 250.0,
+  "ingredients": [
+    {
+      "ingredient": {
+        "tag": "forge:dusts/tungsten"
+      }
+    },
+    {
+      "ingredient": {
+        "item": "expandedmekanism:petroleum_coke"
+      }
+    }
+  ],
+  "maxAir": 50,
+  "minTemperature": 1800.0,
+  "output": {
+    "item": "expandedmekanism:tungsten_carbide"
+  }
+}

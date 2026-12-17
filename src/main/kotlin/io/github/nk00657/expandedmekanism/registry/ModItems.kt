@@ -56,6 +56,22 @@ object ModItems {
         Item(Item.Properties())
     }
 
+    // ADDED: T6「超越（Transcendent）」向け中間素材3種（炭化タングステン・ネオジム磁石・エアロゲル）を登録
+    @Translation(ja = "炭化タングステン", en = "Tungsten Carbide")
+    val TUNGSTEN_CARBIDE: RegistryObject<Item> = ITEMS.register("tungsten_carbide") {
+        Item(Item.Properties())
+    }
+
+    @Translation(ja = "ネオジム磁石", en = "Neodymium Magnet")
+    val NEODYMIUM_MAGNET: RegistryObject<Item> = ITEMS.register("neodymium_magnet") {
+        Item(Item.Properties())
+    }
+
+    @Translation(ja = "エアロゲル", en = "Aerogel")
+    val AEROGEL: RegistryObject<Item> = ITEMS.register("aerogel") {
+        Item(Item.Properties())
+    }
+
     // ADDED: 5種鉱石共通の8アイテム群をOreResource走査で一括登録（計40アイテム）
     val RAW_ORES: Map<OreResource, RegistryObject<Item>> = registerPerOre { "raw_${it.registryName}" }
     val INGOTS: Map<OreResource, RegistryObject<Item>> = registerPerOre { "${it.registryName}_ingot" }

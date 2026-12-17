@@ -29,7 +29,7 @@ class ModItemModelProvider(
                 "textures"
             )
         }
-        // ADDED: 高分子化学ライン用アイテム4種＋チタン中間素材3種の標準2Dアイテムモデルを生成
+        // MODIFIED: 高分子化学ライン用アイテム4種＋チタン中間素材3種＋T6向け中間素材3種の標準2Dアイテムモデルを生成
         val singleItems = listOf(
             ModItems.SYNTHETIC_RUBBER,
             ModItems.HIGH_PERFORMANCE_PLASTIC,
@@ -37,7 +37,10 @@ class ModItemModelProvider(
             ModItems.HIGH_PRESSURE_PACKING,
             ModItems.SPONGE_TITANIUM,
             ModItems.MAGNESIUM_CHLORIDE_DUST,
-            ModItems.IMPURITY_SLAG
+            ModItems.IMPURITY_SLAG,
+            ModItems.TUNGSTEN_CARBIDE,
+            ModItems.NEODYMIUM_MAGNET,
+            ModItems.AEROGEL
         )
         singleItems.forEach { itemRO ->
             val itemName = itemRO.id.path

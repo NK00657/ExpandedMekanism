@@ -23,6 +23,7 @@ import net.minecraft.tags.ItemTags
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.crafting.Ingredient
 import net.minecraft.world.level.block.Blocks
+import net.minecraftforge.common.Tags
 import net.minecraftforge.fluids.FluidStack
 import java.util.function.Consumer
 
@@ -44,6 +45,8 @@ class ModRecipeProvider(
         buildKrollPrecursorRecipes(consumer)
         // ADDED: V2チタン精錬ライン（塩化・蒸留・溶融・還元・真空アーク・凝縮・回収・機械クラフト）を追加
         buildTitaniumLineRecipes(consumer)
+        // ADDED: T6向け中間素材3種（炭化タングステン・ネオジム磁石・エアロゲル）のレシピを追加
+        buildTranscendentIntermediateRecipes(consumer)
         buildMachineCraftingRecipes(consumer)
     }
 
@@ -560,6 +563,59 @@ class ModRecipeProvider(
             heatConsumption = 200.0,
             duration = 120
         ).build(consumer, ResourceLocation(ExpandedMekanism.MOD_ID, "vacuum_arc_melting/titanium_ingot"))
+    }
+
+    // ADDED: T6「超越（Transcendent）」向け中間素材3種（炭化タングステン・ネオジム磁石・エアロゲル）のレシピを生成
+    private fun buildTranscendentIntermediateRecipes(consumer: Consumer<FinishedRecipe>) {
+        val itemCreator = IngredientCreatorAccess.item()
+        val fluidCreator = IngredientCreatorAccess.fluid()
+        val gasCreator = IngredientCreatorAccess.gas()
+
+        val petroleumCoke = ModItems.PETROLEUM_COKE?.get()
+            ?: error("PETROLEUM_COKE item is not registered.")
+
+        // 1. 炭化タングステン（真空アーク溶解炉：タングステン粉 ＋ 石油コークス → 炭化タングステン）
+        // 1800.0: 超硬合金焼結温度(K), 50L: 許容空気残量上限(mB), 250.0: 消費熱量(J), 140: 基本精錬時間(7秒)
+        VacuumArcRecipeBuilder.vacuumArc(
+            inputs = listOf(
+                itemCreator.from(OreResource.TUNGSTEN.dustTag, 1),
+                itemCreator.from(petroleumCoke, 1)
+            ),
+            output = ItemStack(ModItems.TUNGSTEN_CARBIDE.get(), 1),
+            minTemperature = 1800.0,
+            maxAir = 50L,
+            heatConsumption = 250.0,
+            duration = 140
+        ).build(consumer, ResourceLocation(ExpandedMekanism.MOD_ID, "vacuum_arc_melting/tungsten_carbide"))
+
+        // 2. ネオジム磁石（真空アーク溶解炉：ネオジムインゴット/粉 ＋ 鋼鉄インゴット → ネオジム磁石）
+        // 1400.0: 磁性合金焼結温度(K), 50L: 許容空気残量上限(mB), 180.0: 消費熱量(J), 120: 基本精錬時間(6秒)
+        val neodymiumSource = itemCreator.createMulti(
+            itemCreator.from(OreResource.NEODYMIUM.ingotTag, 1),
+            itemCreator.from(OreResource.NEODYMIUM.dustTag, 1)
+        )
+        VacuumArcRecipeBuilder.vacuumArc(
+            inputs = listOf(
+                neodymiumSource,
+                itemCreator.from(MekanismTags.Items.INGOTS_STEEL, 1)
+            ),
+            output = ItemStack(ModItems.NEODYMIUM_MAGNET.get(), 1),
+            minTemperature = 1400.0,
+            maxAir = 50L,
+            heatConsumption = 180.0,
+            duration = 120
+        ).build(consumer, ResourceLocation(ExpandedMekanism.MOD_ID, "vacuum_arc_melting/neodymium_magnet"))
+
+        // 3. エアロゲル（加圧反応室(PRC)：砂 ＋ ナフサ ＋ エタンガス → エアロゲル）
+        // 200: 溶媒ナフサ消費量(mB), 100: 超臨界抽出用エタンガス消費量(mB)および反応時間(5秒), 1000.0: 追加消費電力(J)
+        PressurizedReactionRecipeBuilder.reaction(
+            itemCreator.from(Tags.Items.SAND, 1),
+            fluidCreator.from(ModFluids.NAPHTHA.stillFluid, 200),
+            gasCreator.from(ModGases.ETHANE.get(), 100L),
+            100,
+            ItemStack(ModItems.AEROGEL.get(), 1)
+        ).energyRequired(FloatingLong.createConst(1000.0))
+            .build(consumer, ResourceLocation(ExpandedMekanism.MOD_ID, "reaction/aerogel"))
     }
 
     // ADDED: V2新規機械4種および空気ダクト・排気ベントの作業台クラフトレシピを生成

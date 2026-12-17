@@ -2,11 +2,13 @@
   "type": "expandedmekanism:vacuum_arc_melting",
   "duration": 120,
   "heatConsumption": 200.0,
-  "input": {
-    "ingredient": {
-      "item": "expandedmekanism:sponge_titanium"
+  "ingredients": [
+    {
+      "ingredient": {
+        "item": "expandedmekanism:sponge_titanium"
+      }
     }
-  },
+  ],
   "maxAir": 50,
   "minTemperature": 1600.0,
   "output": {

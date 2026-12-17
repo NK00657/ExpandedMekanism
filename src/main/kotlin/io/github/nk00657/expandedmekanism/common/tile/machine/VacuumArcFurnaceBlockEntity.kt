@@ -35,6 +35,7 @@ import mekanism.common.util.MekanismUtils
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.nbt.CompoundTag
+import net.minecraft.resources.ResourceLocation
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.state.BlockState
@@ -66,9 +67,10 @@ class VacuumArcFurnaceBlockEntity(
 
         private const val NBT_AIR_STORED = "airStored"
 
-        // 28, 35 / 116, 35 / 143, 55: GUI上の入力・出力・エネルギースロット座標(px)
-        private const val INPUT_SLOT_X = 28
-        private const val INPUT_SLOT_Y = 35
+        // MODIFIED: 18, 15/34/53: GUI左側へ縦並び3スロット（18x18枠×3、間隔19px）を配置し、
+        // 中央スクリーン(x=50..112)・出力(116,35)・エネルギー(143,55)との干渉を回避
+        private const val INPUT_SLOT_X = 18
+        private val INPUT_SLOT_YS = intArrayOf(15, 34, 53)
         private const val OUTPUT_SLOT_X = 116
         private const val OUTPUT_SLOT_Y = 35
         private const val ENERGY_SLOT_X = 143
@@ -83,6 +85,9 @@ class VacuumArcFurnaceBlockEntity(
 
     private var baseTicksRequired: Int = BASE_TICKS_REQUIRED
 
+    // ADDED: 稼働中に別レシピへ切り替わった場合の進捗リセット判定用ID
+    private var activeRecipeId: ResourceLocation? = null
+
     // 初期状態は満タン（10,000 mB）とし、設置後にAirDuctで真空引きする必要がある
     var airStored: Long = AIR_CAPACITY
         private set
@@ -90,7 +95,8 @@ class VacuumArcFurnaceBlockEntity(
     lateinit var heatCapacitor: BasicHeatCapacitor
         private set
 
-    lateinit var inputSlot: InputInventorySlot
+    // MODIFIED: 合金レシピ対応のため入力スロットを1→3スロットへ拡張
+    lateinit var inputSlots: List<InputInventorySlot>
         private set
 
     lateinit var outputSlot: OutputInventorySlot
@@ -138,7 +144,8 @@ class VacuumArcFurnaceBlockEntity(
         addCapabilityResolver(BasicCapabilityResolver.constant(ModCapabilities.AIR_DUCT_HANDLER, airDuctHandler))
 
         configComponent = TileComponentConfig(this, TransmissionType.ITEM, TransmissionType.ENERGY)
-        configComponent.setupItemIOConfig(inputSlot, outputSlot, energySlot)
+        // MODIFIED: 3つの入力スロットすべてをITEM入力対象として登録
+        configComponent.setupItemIOConfig(inputSlots, listOf(outputSlot), energySlot, false)
         configComponent.setupInputConfig(TransmissionType.ENERGY, energyContainer)
 
         ejectorComponent = TileComponentEjector(this)
@@ -171,18 +178,21 @@ class VacuumArcFurnaceBlockEntity(
 
     override fun getInitialInventory(listener: IContentsListener?): IInventorySlotHolder {
         val builder = InventorySlotHelper.forSideWithConfig(this::getDirection, this::getConfig)
-        inputSlot = InputInventorySlot.at(
-            { stack ->
-                val currentLevel = level ?: return@at true
-                hasMatchingRecipe(currentLevel, stack)
-            },
-            listener,
-            INPUT_SLOT_X,
-            INPUT_SLOT_Y
-        )
+        // MODIFIED: 入力スロットを3スロット生成し、各スロットは全レシピの材料タイプを受け入れる
+        inputSlots = INPUT_SLOT_YS.map { slotY ->
+            InputInventorySlot.at(
+                { stack ->
+                    val currentLevel = level ?: return@at true
+                    hasMatchingRecipe(currentLevel, stack)
+                },
+                listener,
+                INPUT_SLOT_X,
+                slotY
+            )
+        }
         outputSlot = OutputInventorySlot.at(listener, OUTPUT_SLOT_X, OUTPUT_SLOT_Y)
         energySlot = EnergyInventorySlot.fillOrConvert(energyContainer, this::getLevel, listener, ENERGY_SLOT_X, ENERGY_SLOT_Y)
-        builder.addSlot(inputSlot)
+        inputSlots.forEach { builder.addSlot(it) }
         builder.addSlot(outputSlot)
         builder.addSlot(energySlot)
         return builder.build()
@@ -216,18 +226,26 @@ class VacuumArcFurnaceBlockEntity(
 
     private fun processVacuumArc() {
         val currentLevel = level ?: return
-        val inputStack = inputSlot.stack
-        if (inputStack.isEmpty) {
+        val inputStacks = inputSlots.map { it.stack }
+        if (inputStacks.all { it.isEmpty }) {
             operatingTicks = 0
+            activeRecipeId = null
             active = false
             return
         }
 
-        val recipe = findRecipe(currentLevel, inputStack)
-        if (recipe == null) {
+        val match = findRecipeMatch(currentLevel, inputStacks)
+        if (match == null) {
             operatingTicks = 0
+            activeRecipeId = null
             active = false
             return
+        }
+
+        val (recipe, neededCounts) = match
+        if (activeRecipeId != recipe.id) {
+            operatingTicks = 0
+            activeRecipeId = recipe.id
         }
 
         if (baseTicksRequired != recipe.duration) {
@@ -237,13 +255,6 @@ class VacuumArcFurnaceBlockEntity(
 
         // 真空条件チェック：空気残量が許容上限を超えている場合は進行をリセットする
         if (airStored > recipe.maxAir) {
-            operatingTicks = 0
-            active = false
-            return
-        }
-
-        val neededCount = recipe.input.getNeededAmount(inputStack).toInt()
-        if (neededCount <= 0 || inputStack.count < neededCount) {
             operatingTicks = 0
             active = false
             return
@@ -276,7 +287,13 @@ class VacuumArcFurnaceBlockEntity(
 
         if (operatingTicks >= ticksRequired) {
             operatingTicks = 0
-            inputSlot.shrinkStack(neededCount, Action.EXECUTE)
+            // 順不同マッチングで決定したスロットごとの消費個数だけ減算する
+            for (i in inputSlots.indices) {
+                val neededCount = neededCounts[i]
+                if (neededCount > 0) {
+                    inputSlots[i].shrinkStack(neededCount, Action.EXECUTE)
+                }
+            }
             outputSlot.insertItem(resultStack, Action.EXECUTE, AutomationType.INTERNAL)
             markForSave()
         }
@@ -293,35 +310,31 @@ class VacuumArcFurnaceBlockEntity(
     /**
      * GUI表示用に現在入力に応じた必要温度(K)を返す。
      */
-    fun getRequiredTemperature(): Double {
-        val defaultTemp = VacuumArcRecipe.Serializer.DEFAULT_MIN_TEMPERATURE
-        val currentLevel = level ?: return defaultTemp
-        val inputStack = inputSlot.stack
-        if (inputStack.isEmpty) return defaultTemp
-        return currentLevel.recipeManager
-            .getAllRecipesFor(ModRecipes.VACUUM_ARC_TYPE.get())
-            .firstOrNull { it.matchesItemType(inputStack) }
-            ?.minTemperature ?: defaultTemp
-    }
+    fun getRequiredTemperature(): Double =
+        findDisplayRecipe()?.minTemperature ?: VacuumArcRecipe.Serializer.DEFAULT_MIN_TEMPERATURE
 
     /**
      * GUI表示用に現在入力に応じた許容空気上限(mB)を返す。
      */
-    fun getRequiredMaxAir(): Long {
-        val defaultMaxAir = DEFAULT_VACUUM_THRESHOLD
-        val currentLevel = level ?: return defaultMaxAir
-        val inputStack = inputSlot.stack
-        if (inputStack.isEmpty) return defaultMaxAir
-        return currentLevel.recipeManager
-            .getAllRecipesFor(ModRecipes.VACUUM_ARC_TYPE.get())
-            .firstOrNull { it.matchesItemType(inputStack) }
-            ?.maxAir ?: defaultMaxAir
-    }
+    fun getRequiredMaxAir(): Long =
+        findDisplayRecipe()?.maxAir ?: DEFAULT_VACUUM_THRESHOLD
 
     /**
      * 現在の空気残量が真空許容条件を満たしているかを返す。
      */
     fun isVacuumReady(): Boolean = airStored <= getRequiredMaxAir()
+
+    /**
+     * GUI表示用に現在の入力スロット状況に一致（または投入途中で部分一致）するレシピを検索する共通ヘルパー。
+     */
+    private fun findDisplayRecipe(): VacuumArcRecipe? {
+        val currentLevel = level ?: return null
+        val inputStacks = inputSlots.map { it.stack }
+        if (inputStacks.all { it.isEmpty }) return null
+        val recipes = currentLevel.recipeManager.getAllRecipesFor(ModRecipes.VACUUM_ARC_TYPE.get())
+        return recipes.firstOrNull { it.matchesItemTypesExact(inputStacks) }
+            ?: recipes.firstOrNull { it.matchesItemTypesPartial(inputStacks) }
+    }
 
     private fun hasMatchingRecipe(level: Level, stack: ItemStack): Boolean {
         if (stack.isEmpty) return false
@@ -330,11 +343,13 @@ class VacuumArcFurnaceBlockEntity(
             .any { it.matchesItemType(stack) }
     }
 
-    private fun findRecipe(level: Level, stack: ItemStack): VacuumArcRecipe? {
-        if (stack.isEmpty) return null
-        return level.recipeManager
-            .getAllRecipesFor(ModRecipes.VACUUM_ARC_TYPE.get())
-            .firstOrNull { it.matches(stack) }
+    private fun findRecipeMatch(level: Level, stacks: List<ItemStack>): Pair<VacuumArcRecipe, IntArray>? {
+        val recipes = level.recipeManager.getAllRecipesFor(ModRecipes.VACUUM_ARC_TYPE.get())
+        for (recipe in recipes) {
+            val consumption = recipe.matchWithConsumption(stacks) ?: continue
+            return recipe to consumption
+        }
+        return null
     }
 
     override fun load(nbt: CompoundTag) {

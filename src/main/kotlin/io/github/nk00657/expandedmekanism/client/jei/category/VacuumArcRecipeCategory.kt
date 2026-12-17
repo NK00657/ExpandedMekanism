@@ -39,15 +39,16 @@ class VacuumArcRecipeCategory(
         val RECIPE_TYPE: RecipeType<VacuumArcRecipe> =
             RecipeType.create(ExpandedMekanism.MOD_ID, "vacuum_arc_melting", VacuumArcRecipe::class.java)
 
-        // 166x98: 入力スロット + 矢印 + 出力スロット + 電力バー + 下部4行情報が収まるサイズ
+        // 166x98: 入力スロット3枠 + 矢印 + 出力スロット + 電力バー + 下部4行情報が収まるサイズ
         private const val WIDTH = 166
         private const val HEIGHT = 98
 
-        private const val INPUT_SLOT_X = 20
+        // MODIFIED: 入力スロットを横並び3枠(x=6, 25, 44)に配置し、矢印・出力スロットを右側へ調整
+        private val INPUT_SLOT_XS = intArrayOf(6, 25, 44)
         private const val INPUT_SLOT_Y = 20
-        private const val PROGRESS_X = 58
+        private const val PROGRESS_X = 72
         private const val PROGRESS_Y = 25
-        private const val OUTPUT_SLOT_X = 108
+        private const val OUTPUT_SLOT_X = 114
         private const val OUTPUT_SLOT_Y = 20
         private const val POWER_BAR_X = 152
         private const val POWER_BAR_Y = 6
@@ -60,7 +61,10 @@ class VacuumArcRecipeCategory(
         private const val TICKS_PER_SECOND = 20.0
     }
 
-    private val inputSlot: GuiSlot = addSlot(SlotType.INPUT, INPUT_SLOT_X, INPUT_SLOT_Y)
+    // MODIFIED: 最大3スロット入力に対応したJEIスロット枠を登録
+    private val inputSlots: List<GuiSlot> = INPUT_SLOT_XS.map { x ->
+        addSlot(SlotType.INPUT, x, INPUT_SLOT_Y)
+    }
     private val outputSlot: GuiSlot = addSlot(SlotType.OUTPUT, OUTPUT_SLOT_X, OUTPUT_SLOT_Y)
 
     init {
@@ -69,7 +73,13 @@ class VacuumArcRecipeCategory(
     }
 
     override fun setRecipe(builder: IRecipeLayoutBuilder, recipe: VacuumArcRecipe, focusGroup: IFocusGroup) {
-        initItem(builder, RecipeIngredientRole.INPUT, inputSlot, recipe.input.representations)
+        // レシピの入力数（1〜3個）に応じて各スロットへ材料を割り当てる
+        for (i in inputSlots.indices) {
+            val ingredient = recipe.inputs.getOrNull(i)
+            if (ingredient != null) {
+                initItem(builder, RecipeIngredientRole.INPUT, inputSlots[i], ingredient.representations)
+            }
+        }
         initItem(builder, RecipeIngredientRole.OUTPUT, outputSlot, listOf(recipe.output))
     }
 

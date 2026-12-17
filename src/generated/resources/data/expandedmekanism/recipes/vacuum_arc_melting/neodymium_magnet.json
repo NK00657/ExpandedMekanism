@@ -1,0 +1,29 @@
+{
+  "type": "expandedmekanism:vacuum_arc_melting",
+  "duration": 120,
+  "heatConsumption": 180.0,
+  "ingredients": [
+    [
+      {
+        "ingredient": {
+          "tag": "forge:ingots/neodymium"
+        }
+      },
+      {
+        "ingredient": {
+          "tag": "forge:dusts/neodymium"
+        }
+      }
+    ],
+    {
+      "ingredient": {
+        "tag": "forge:ingots/steel"
+      }
+    }
+  ],
+  "maxAir": 50,
+  "minTemperature": 1400.0,
+  "output": {
+    "item": "expandedmekanism:neodymium_magnet"
+  }
+}
