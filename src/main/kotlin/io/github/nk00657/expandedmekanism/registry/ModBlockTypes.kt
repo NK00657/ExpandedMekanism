@@ -5,6 +5,8 @@ import io.github.nk00657.expandedmekanism.common.ExpandedLang
 import io.github.nk00657.expandedmekanism.common.tile.duct.AirVentBlockEntity
 import io.github.nk00657.expandedmekanism.common.tile.machine.ChlorinationReactorBlockEntity
 import io.github.nk00657.expandedmekanism.common.tile.machine.DistillationControllerBlockEntity
+// ADDED: 高温電解槽のBlockType定義のためインポート
+import io.github.nk00657.expandedmekanism.common.tile.machine.HighTempElectrolyzerBlockEntity
 import io.github.nk00657.expandedmekanism.common.tile.machine.KeroseneHeaterBlockEntity
 import io.github.nk00657.expandedmekanism.common.tile.machine.MeltingFurnaceBlockEntity
 import io.github.nk00657.expandedmekanism.common.tile.machine.OilPumpJackBlockEntity
@@ -49,6 +51,13 @@ object ModBlockTypes {
     // ADDED: 真空精密加工機（Precision Fabricator）の基本消費電力 (1,200 J/t = 480 FE/t) と最大蓄電容量 (480,000 J = 192,000 FE)
     private val PRECISION_FABRICATOR_ENERGY_USAGE: FloatingLong = FloatingLong.createConst(1_200.0)
     private val PRECISION_FABRICATOR_ENERGY_STORAGE: FloatingLong = FloatingLong.createConst(480_000.0)
+
+    // ADDED: 高温電解槽（High-Temperature Electrolyzer）の基本消費電力と最大蓄電容量
+    // 1_600.0 J/t (= 640 FE/t): 溶融塩電解（ホール・エルー法等）は大電流の連続通電を必要とする高負荷工程のため、
+    // 還元炉(400 J/t)や真空アーク溶解炉(1,000 J/t)・真空精密加工機(1,200 J/t)より高い基準消費電力に設定。
+    // 640_000.0 J (= 256,000 FE): 基準消費電力の400tick(20秒)分に相当する電力バッファ容量。
+    private val HIGH_TEMP_ELECTROLYZER_ENERGY_USAGE: FloatingLong = FloatingLong.createConst(1_600.0)
+    private val HIGH_TEMP_ELECTROLYZER_ENERGY_STORAGE: FloatingLong = FloatingLong.createConst(640_000.0)
 
     val WELL_CASING: BlockType = BlockTypeBuilder
         .createBlock(ExpandedLang.DESCRIPTION_WELL_CASING)
@@ -250,4 +259,24 @@ object ModBlockTypes {
         )
         .withSupportedUpgrades(EnumSet.of(Upgrade.SPEED, Upgrade.ENERGY))
         .build() as BlockTypeTile<PrecisionFabricatorBlockEntity>
+
+    // ADDED: 高温電解槽（High-Temperature Electrolyzer）のBlockTypeTile定義
+    @Suppress("UNCHECKED_CAST")
+    val HIGH_TEMP_ELECTROLYZER: BlockTypeTile<HighTempElectrolyzerBlockEntity> = BlockTileBuilder
+        .createBlock(
+            { ModBlockEntities.HIGH_TEMP_ELECTROLYZER },
+            ILangEntry { "description.${ExpandedMekanism.MOD_ID}.high_temp_electrolyzer" }
+        )
+        .withGui { ModContainerTypes.HIGH_TEMP_ELECTROLYZER }
+        .withEnergyConfig({ HIGH_TEMP_ELECTROLYZER_ENERGY_USAGE }, { HIGH_TEMP_ELECTROLYZER_ENERGY_STORAGE })
+        .with(
+            Attributes.ACTIVE_MELT_LIGHT,
+            AttributeStateFacing(),
+            Attributes.INVENTORY,
+            Attributes.SECURITY,
+            Attributes.REDSTONE,
+            Attributes.COMPARATOR
+        )
+        .withSupportedUpgrades(EnumSet.of(Upgrade.SPEED, Upgrade.ENERGY, Upgrade.MUFFLING))
+        .build() as BlockTypeTile<HighTempElectrolyzerBlockEntity>
 }

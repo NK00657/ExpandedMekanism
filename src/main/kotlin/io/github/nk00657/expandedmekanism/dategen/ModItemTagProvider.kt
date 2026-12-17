@@ -7,6 +7,9 @@ import mekanism.common.tags.MekanismTags
 import net.minecraft.core.HolderLookup
 import net.minecraft.data.PackOutput
 import net.minecraft.data.tags.ItemTagsProvider
+import net.minecraft.resources.ResourceLocation
+import net.minecraft.tags.BlockTags
+import net.minecraft.tags.ItemTags
 import net.minecraft.world.level.block.Block
 import net.minecraftforge.common.Tags
 import net.minecraftforge.common.data.ExistingFileHelper
@@ -79,5 +82,40 @@ class ModItemTagProvider(
             tag(resource.crystalTag).add(crystal)
             crystalsTag.add(crystal)
         }
+
+        // ADDED: アルミニウム精錬ライン用アイテム（アルミナ・氷晶石・アルミニウムインゴット/粉）のForge共通タグを登録
+        val aluminumIngot = ModItems.ALUMINUM_INGOT.get()
+        val aluminumDust = ModItems.ALUMINUM_DUST.get()
+        val alumina = ModItems.ALUMINA.get()
+        val cryolite = ModItems.CRYOLITE.get()
+
+        @Suppress("DEPRECATION")
+        fun forgeTag(path: String) = ItemTags.create(ResourceLocation("forge", path))
+        @Suppress("DEPRECATION")
+        fun forgeBlockTag(path: String) = BlockTags.create(ResourceLocation("forge", path))
+
+        // ADDED: ボーキサイト鉱石ブロックタグをアイテムタグへコピー＋ボーキサイト/アルミニウム各種アイテムタグを追加
+        copy(forgeBlockTag("ores/bauxite"), forgeTag("ores/bauxite"))
+
+        val bauxiteDust = ModItems.BAUXITE_DUST.get()
+        val aluminumNugget = ModItems.ALUMINUM_NUGGET.get()
+
+        tag(forgeTag("dusts/bauxite")).add(bauxiteDust)
+        dustsTag.add(bauxiteDust)
+
+        tag(forgeTag("nuggets/aluminum")).add(aluminumNugget)
+        nuggetsTag.add(aluminumNugget)
+
+        tag(forgeTag("ingots/aluminum")).add(aluminumIngot)
+        ingotsTag.add(aluminumIngot)
+
+        tag(forgeTag("dusts/aluminum")).add(aluminumDust)
+        dustsTag.add(aluminumDust)
+
+        tag(forgeTag("dusts/alumina")).add(alumina)
+        dustsTag.add(alumina)
+
+        tag(forgeTag("dusts/cryolite")).add(cryolite)
+        dustsTag.add(cryolite)
     }
 }

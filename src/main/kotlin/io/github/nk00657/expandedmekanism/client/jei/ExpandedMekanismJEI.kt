@@ -3,6 +3,8 @@ package io.github.nk00657.expandedmekanism.client.jei
 import io.github.nk00657.expandedmekanism.ExpandedMekanism
 import io.github.nk00657.expandedmekanism.client.gui.GuiChlorinationReactor
 import io.github.nk00657.expandedmekanism.client.gui.GuiDistillationController
+// ADDED: 高温電解槽のJEI連携のためGuiHighTempElectrolyzerとHighTempElectrolysisRecipeCategoryをインポート
+import io.github.nk00657.expandedmekanism.client.gui.GuiHighTempElectrolyzer
 import io.github.nk00657.expandedmekanism.client.gui.GuiMeltingFurnace
 import io.github.nk00657.expandedmekanism.client.gui.GuiPolymerizer
 // ADDED: T6真空精密加工機のJEI連携のためGuiPrecisionFabricatorとPrecisionFabricatingRecipeCategoryをインポート
@@ -12,6 +14,7 @@ import io.github.nk00657.expandedmekanism.client.gui.GuiThermalCracker
 import io.github.nk00657.expandedmekanism.client.gui.GuiVacuumArcFurnace
 import io.github.nk00657.expandedmekanism.client.jei.category.ChlorinationRecipeCategory
 import io.github.nk00657.expandedmekanism.client.jei.category.DistillationRecipeCategory
+import io.github.nk00657.expandedmekanism.client.jei.category.HighTempElectrolysisRecipeCategory
 import io.github.nk00657.expandedmekanism.client.jei.category.MeltingRecipeCategory
 import io.github.nk00657.expandedmekanism.client.jei.category.PolymerizingRecipeCategory
 import io.github.nk00657.expandedmekanism.client.jei.category.PrecisionFabricatingRecipeCategory
@@ -69,13 +72,20 @@ class ExpandedMekanismJEI : IModPlugin {
         private const val CHLORINATION_ARROW_Y = 54
         private const val MELTING_ARROW_X = 72
         private const val MELTING_ARROW_Y = 56
-        private const val REDUCTION_ARROW_X = 60
-        private const val REDUCTION_ARROW_Y = 48
+        private const val REDUCTION_ARROW_X = 69
+        private const val REDUCTION_ARROW_Y = 58
         private const val VACUUM_ARC_ARROW_X = 65
         private const val VACUUM_ARC_ARROW_Y = 58
         // ADDED: 真空精密加工機の進行矢印座標 (px)
         private const val PRECISION_FABRICATOR_ARROW_X = 68
         private const val PRECISION_FABRICATOR_ARROW_Y = 58
+        // ADDED: 高温電解槽の進行矢印・中央温度スクリーン座標 (px)
+        private const val HIGH_TEMP_ELECTROLYZER_ARROW_X = 59
+        private const val HIGH_TEMP_ELECTROLYZER_ARROW_Y = 54
+        private const val HIGH_TEMP_ELECTROLYZER_SCREEN_X = 49
+        private const val HIGH_TEMP_ELECTROLYZER_SCREEN_Y = 16
+        private const val HIGH_TEMP_ELECTROLYZER_SCREEN_WIDTH = 52
+        private const val HIGH_TEMP_ELECTROLYZER_SCREEN_HEIGHT = 30
     }
 
     override fun getPluginUid(): ResourceLocation = ExpandedMekanism.rl("jei_plugin")
@@ -105,7 +115,9 @@ class ExpandedMekanismJEI : IModPlugin {
             ReductionRecipeCategory(guiHelper),
             VacuumArcRecipeCategory(guiHelper),
             // ADDED: T6真空精密加工機カテゴリを登録
-            PrecisionFabricatingRecipeCategory(guiHelper)
+            PrecisionFabricatingRecipeCategory(guiHelper),
+            // ADDED: 高温電解槽カテゴリを登録
+            HighTempElectrolysisRecipeCategory(guiHelper)
         )
     }
 
@@ -145,6 +157,11 @@ class ExpandedMekanismJEI : IModPlugin {
         registration.addRecipes(
             PrecisionFabricatingRecipeCategory.RECIPE_TYPE,
             recipeManager.getAllRecipesFor(ModRecipes.PRECISION_FABRICATING_TYPE.get())
+        )
+        // ADDED: 高温電解槽レシピを登録
+        registration.addRecipes(
+            HighTempElectrolysisRecipeCategory.RECIPE_TYPE,
+            recipeManager.getAllRecipesFor(ModRecipes.HIGH_TEMP_ELECTROLYSIS_TYPE.get())
         )
     }
 
@@ -188,6 +205,11 @@ class ExpandedMekanismJEI : IModPlugin {
         registration.addRecipeCatalyst(
             ItemStack(ModBlocks.PRECISION_FABRICATOR.asItem()),
             PrecisionFabricatingRecipeCategory.RECIPE_TYPE
+        )
+        // ADDED: 高温電解槽を触媒として紐付け
+        registration.addRecipeCatalyst(
+            ItemStack(ModBlocks.HIGH_TEMP_ELECTROLYZER.asItem()),
+            HighTempElectrolysisRecipeCategory.RECIPE_TYPE
         )
     }
 
@@ -271,6 +293,23 @@ class ExpandedMekanismJEI : IModPlugin {
             PROGRESS_RIGHT_WIDTH,
             PROGRESS_RIGHT_HEIGHT,
             PrecisionFabricatingRecipeCategory.RECIPE_TYPE
+        )
+        // ADDED: 高温電解槽の進行矢印および中央温度スクリーンクリック領域を登録
+        registration.addRecipeClickArea(
+            GuiHighTempElectrolyzer::class.java,
+            HIGH_TEMP_ELECTROLYZER_ARROW_X,
+            HIGH_TEMP_ELECTROLYZER_ARROW_Y,
+            PROGRESS_RIGHT_WIDTH,
+            PROGRESS_RIGHT_HEIGHT,
+            HighTempElectrolysisRecipeCategory.RECIPE_TYPE
+        )
+        registration.addRecipeClickArea(
+            GuiHighTempElectrolyzer::class.java,
+            HIGH_TEMP_ELECTROLYZER_SCREEN_X,
+            HIGH_TEMP_ELECTROLYZER_SCREEN_Y,
+            HIGH_TEMP_ELECTROLYZER_SCREEN_WIDTH,
+            HIGH_TEMP_ELECTROLYZER_SCREEN_HEIGHT,
+            HighTempElectrolysisRecipeCategory.RECIPE_TYPE
         )
     }
 }

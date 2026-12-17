@@ -7,6 +7,8 @@ import io.github.nk00657.expandedmekanism.common.resource.OreResource
 import io.github.nk00657.expandedmekanism.common.tile.duct.AirVentBlockEntity
 import io.github.nk00657.expandedmekanism.common.tile.machine.ChlorinationReactorBlockEntity
 import io.github.nk00657.expandedmekanism.common.tile.machine.DistillationControllerBlockEntity
+// ADDED: 高温電解槽ブロック登録のためHighTempElectrolyzerBlockEntityをインポート
+import io.github.nk00657.expandedmekanism.common.tile.machine.HighTempElectrolyzerBlockEntity
 import io.github.nk00657.expandedmekanism.common.tile.machine.KeroseneHeaterBlockEntity
 import io.github.nk00657.expandedmekanism.common.tile.machine.MeltingFurnaceBlockEntity
 import io.github.nk00657.expandedmekanism.common.tile.machine.OilPumpJackBlockEntity
@@ -275,6 +277,25 @@ object ModBlocks {
             ::ItemBlockMachine
         )
 
+    // ADDED: 高温電解槽（High-Temperature Electrolyzer）ブロックを登録
+    @Translation(
+        ja = "高温電解槽",
+        en = "High-Temperature Electrolyzer",
+        descJa = "高温の熱エネルギーと大電力を併用し、アルミナのホール・エルー法精錬や溶融塩の電気分解を行う汎用高温電解機械。",
+        descEn = "Combines high heat and heavy electrical power for molten salt electrolysis such as the Hall-Heroult aluminum process."
+    )
+    val HIGH_TEMP_ELECTROLYZER: BlockRegistryObject<BlockTile.BlockTileModel<HighTempElectrolyzerBlockEntity, BlockTypeTile<HighTempElectrolyzerBlockEntity>>, ItemBlockMachine> =
+        BLOCKS.register(
+            "high_temp_electrolyzer",
+            {
+                // 5.5f: 耐火電解炉の破壊時間(硬さ), 18.0f: 爆破耐性
+                BlockTile.BlockTileModel(ModBlockTypes.HIGH_TEMP_ELECTROLYZER) { props ->
+                    props.strength(5.5f, 18.0f).requiresCorrectToolForDrops()
+                }
+            },
+            ::ItemBlockMachine
+        )
+
     // ADDED: 新鉱石5種（OreResource）に対応する20ブロックを一括登録
     val ORES: Map<OreResource, BlockRegistryObject<Block, BlockItem>> =
         OreResource.entries.associateWith { resource ->
@@ -328,6 +349,39 @@ object ModBlocks {
     val ORE_RESOURCE_BLOCKS: Set<BlockRegistryObject<Block, BlockItem>> by lazy {
         (ORES.values + DEEPSLATE_ORES.values + RAW_BLOCKS.values + STORAGE_BLOCKS.values).toSet()
     }
+
+    // ADDED: ボーキサイト鉱石（通常・深層岩版）を登録（バイヤー法専用鉱石のためOreResourceの5倍化スラリ対象外）
+    @Translation(
+        ja = "ボーキサイト鉱石",
+        en = "Bauxite Ore",
+        descJa = "アルミニウムの主原料となる赤褐色の鉱石。粉砕後、バイヤー法とホール・エルー法で精錬する。",
+        descEn = "A reddish-brown aluminum ore processed via the Bayer and Hall-Heroult processes."
+    )
+    val BAUXITE_ORE: BlockRegistryObject<Block, BlockItem> =
+        BLOCKS.register(
+            "bauxite_ore",
+            // 3.0f: バニラ石鉱石相当の硬さ, 3.0f: 爆破耐性
+            BlockBehaviour.Properties.of()
+                .strength(3.0f, 3.0f)
+                .sound(SoundType.STONE)
+                .requiresCorrectToolForDrops()
+        )
+
+    @Translation(
+        ja = "深層ボーキサイト鉱石",
+        en = "Deepslate Bauxite Ore",
+        descJa = "深層岩中に生成するボーキサイト鉱石。粉砕後、バイヤー法とホール・エルー法で精錬する。",
+        descEn = "Deepslate-hosted bauxite ore processed via the Bayer and Hall-Heroult processes."
+    )
+    val DEEPSLATE_BAUXITE_ORE: BlockRegistryObject<Block, BlockItem> =
+        BLOCKS.register(
+            "deepslate_bauxite_ore",
+            // 4.5f: バニラ深層鉱石相当の硬さ, 3.0f: 爆破耐性
+            BlockBehaviour.Properties.of()
+                .strength(4.5f, 3.0f)
+                .sound(SoundType.DEEPSLATE)
+                .requiresCorrectToolForDrops()
+        )
 
     fun register(bus: IEventBus) {
         BLOCKS.register(bus)

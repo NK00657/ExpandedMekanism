@@ -42,7 +42,17 @@ class ModItemModelProvider(
             ModItems.NEODYMIUM_MAGNET,
             ModItems.AEROGEL,
             ModItems.EXTREME_ALLOY,
-            ModItems.TRANSCENDENT_CONTROL_CIRCUIT
+            ModItems.TRANSCENDENT_CONTROL_CIRCUIT,
+            // ADDED: ホール・エルー法およびアルミニウム関連アイテム4種の標準2Dアイテムモデルを追加
+            ModItems.ALUMINA,
+            ModItems.CRYOLITE,
+            ModItems.ALUMINUM_INGOT,
+            ModItems.ALUMINUM_DUST,
+            // ADDED: ボーキサイト精錬ライン用アイテム4種の標準2Dアイテムモデルを追加
+            ModItems.BAUXITE_DUST,
+            ModItems.RED_MUD,
+            ModItems.ALUMINUM_HYDROXIDE,
+            ModItems.ALUMINUM_NUGGET
         )
         singleItems.forEach { itemRO ->
             val itemName = itemRO.id.path

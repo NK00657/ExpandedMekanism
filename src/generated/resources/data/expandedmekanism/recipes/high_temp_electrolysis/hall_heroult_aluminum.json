@@ -1,0 +1,41 @@
+{
+  "type": "expandedmekanism:high_temp_electrolysis",
+  "catalystConsumeChance": 0.05,
+  "catalystInput": {
+    "ingredient": {
+      "tag": "forge:dusts/cryolite"
+    }
+  },
+  "duration": 120,
+  "energyMultiplier": 1.5000,
+  "fluidOutput": {
+    "amount": 200,
+    "fluid": "expandedmekanism:molten_aluminum"
+  },
+  "gasOutput": {
+    "amount": 200,
+    "gas": "expandedmekanism:carbon_monoxide"
+  },
+  "heatConsumption": 200.0,
+  "itemInputs": [
+    {
+      "amount": 2,
+      "ingredient": {
+        "tag": "forge:dusts/alumina"
+      }
+    },
+    [
+      {
+        "ingredient": {
+          "tag": "minecraft:coals"
+        }
+      },
+      {
+        "ingredient": {
+          "item": "expandedmekanism:petroleum_coke"
+        }
+      }
+    ]
+  ],
+  "minTemperature": 1250.0
+}

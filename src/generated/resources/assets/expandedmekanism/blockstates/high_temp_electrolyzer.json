@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "expandedmekanism:block/high_temp_electrolyzer"
+    }
+  }
+}

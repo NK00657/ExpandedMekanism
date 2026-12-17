@@ -48,6 +48,10 @@ class ModBlockLootTables : BlockLootSubProvider(emptySet(), FeatureFlags.REGISTR
                 put(ModBlocks.ORES.getValue(resource).block, rawItem)
                 put(ModBlocks.DEEPSLATE_ORES.getValue(resource).block, rawItem)
             }
+            // ADDED: ボーキサイト鉱石（通常・深層岩版）は採掘時にボーキサイトの粉をドロップ（シルクタッチ・幸運対応）
+            val bauxiteDust = ModItems.BAUXITE_DUST.get()
+            put(ModBlocks.BAUXITE_ORE.block, bauxiteDust)
+            put(ModBlocks.DEEPSLATE_BAUXITE_ORE.block, bauxiteDust)
         }
 
         ModBlocks.BLOCKS.allBlocks.forEach { blockProvider ->

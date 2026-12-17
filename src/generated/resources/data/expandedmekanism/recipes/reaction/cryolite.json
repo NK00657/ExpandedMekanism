@@ -1,0 +1,22 @@
+{
+  "type": "mekanism:reaction",
+  "duration": 100,
+  "energyRequired": 400,
+  "fluidInput": {
+    "amount": 200,
+    "tag": "forge:brine"
+  },
+  "gasInput": {
+    "amount": 100,
+    "gas": "mekanism:hydrogen_chloride"
+  },
+  "itemInput": {
+    "ingredient": {
+      "item": "minecraft:snow_block"
+    }
+  },
+  "itemOutput": {
+    "count": 2,
+    "item": "expandedmekanism:cryolite"
+  }
+}

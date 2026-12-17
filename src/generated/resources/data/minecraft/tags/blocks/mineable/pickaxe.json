@@ -14,6 +14,7 @@
     "expandedmekanism:air_vent",
     "expandedmekanism:expanded_casing",
     "expandedmekanism:precision_fabricator",
+    "expandedmekanism:high_temp_electrolyzer",
     "expandedmekanism:titanium_ore",
     "expandedmekanism:nickel_ore",
     "expandedmekanism:magnesium_ore",
@@ -33,6 +34,8 @@
     "expandedmekanism:nickel_block",
     "expandedmekanism:magnesium_block",
     "expandedmekanism:neodymium_block",
-    "expandedmekanism:tungsten_block"
+    "expandedmekanism:tungsten_block",
+    "expandedmekanism:bauxite_ore",
+    "expandedmekanism:deepslate_bauxite_ore"
   ]
 }

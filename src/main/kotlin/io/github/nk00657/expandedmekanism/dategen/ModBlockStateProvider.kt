@@ -40,6 +40,8 @@ class ModBlockStateProvider(
         // ADDED: T6拡張筐体・真空精密加工機の未作成テクスチャをDataGenで許容
         allowMissingBlockTexture("expanded_casing")
         allowMissingBlockTexture("precision_fabricator")
+        // ADDED: 高温電解槽の未作成テクスチャをDataGenで許容
+        allowMissingBlockTexture("high_temp_electrolyzer")
 
         simpleBlockWithItem(ModBlocks.WELL_CASING.block, cubeAll(ModBlocks.WELL_CASING.block))
         // ADDED: T6拡張筐体・真空精密加工機のブロックステート・モデルを生成
@@ -52,6 +54,8 @@ class ModBlockStateProvider(
         registerSimpleMachineBlock(ModBlocks.REDUCTION_FURNACE.block, "reduction_furnace")
         registerSimpleMachineBlock(ModBlocks.VACUUM_ARC_FURNACE.block, "vacuum_arc_furnace")
         registerSimpleMachineBlock(ModBlocks.PRECISION_FABRICATOR.block, "precision_fabricator")
+        // ADDED: 高温電解槽のブロックステート・モデルを生成
+        registerSimpleMachineBlock(ModBlocks.HIGH_TEMP_ELECTROLYZER.block, "high_temp_electrolyzer")
         registerSimpleMachineBlock(ModBlocks.OIL_PUMPJACK.block, "oil_pumpjack")
         registerSimpleMachineBlock(ModBlocks.DISTILLATION_CONTROLLER.block, "distillation_controller")
         simpleBlockWithItem(ModBlocks.KEROSENE_HEATER.block, cubeAll(ModBlocks.KEROSENE_HEATER.block))
@@ -94,6 +98,10 @@ class ModBlockStateProvider(
             registerLayeredOreBlock(ModBlocks.ORES.getValue(resource).block, stoneTexture, oreOverlayTexture)
             registerLayeredOreBlock(ModBlocks.DEEPSLATE_ORES.getValue(resource).block, deepslateTexture, oreOverlayTexture)
         }
+
+        // ADDED: ボーキサイト鉱石（通常・深層岩版）の2層鉱石モデルを生成
+        registerLayeredOreBlock(ModBlocks.BAUXITE_ORE.block, stoneTexture, oreOverlayTexture)
+        registerLayeredOreBlock(ModBlocks.DEEPSLATE_BAUXITE_ORE.block, deepslateTexture, oreOverlayTexture)
     }
 
     /**

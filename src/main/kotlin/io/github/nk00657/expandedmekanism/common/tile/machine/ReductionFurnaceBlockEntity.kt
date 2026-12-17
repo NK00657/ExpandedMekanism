@@ -31,6 +31,7 @@ import mekanism.common.capabilities.holder.slot.InventorySlotHelper
 import mekanism.common.inventory.container.MekanismContainer
 import mekanism.common.inventory.container.sync.SyncableInt
 import mekanism.common.inventory.slot.EnergyInventorySlot
+import mekanism.common.inventory.slot.InputInventorySlot
 import mekanism.common.inventory.slot.OutputInventorySlot
 import mekanism.common.lib.transmitter.TransmissionType
 import mekanism.common.tile.component.TileComponentConfig
@@ -41,6 +42,7 @@ import mekanism.common.tile.prefab.TileEntityConfigurableMachine
 import mekanism.common.util.MekanismUtils
 import net.minecraft.core.BlockPos
 import net.minecraft.nbt.CompoundTag
+import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraftforge.fluids.FluidStack
@@ -65,6 +67,10 @@ class ReductionFurnaceBlockEntity(
 
         // 16_000: 入出力流体タンク最大容量(mB)
         private const val FLUID_TANK_CAPACITY = 16_000
+
+        // 48, 55: GUI上の任意アイテム入力スロット座標(px)
+        private const val INPUT_SLOT_X = 48
+        private const val INPUT_SLOT_Y = 55
 
         // 106, 35: GUI上の出力アイテムスロット座標(px)
         private const val OUTPUT_SLOT_X = 106
@@ -95,6 +101,10 @@ class ReductionFurnaceBlockEntity(
     lateinit var outputFluidTank: BasicFluidTank
         private set
 
+    // ADDED: バイヤー法（ボーキサイト粉末＋塩水等）に対応するための任意入力アイテムスロット
+    lateinit var inputSlot: InputInventorySlot
+        private set
+
     lateinit var outputSlot: OutputInventorySlot
         private set
 
@@ -118,8 +128,10 @@ class ReductionFurnaceBlockEntity(
 
         val itemConfig = configComponent.getConfig(TransmissionType.ITEM)
         if (itemConfig != null) {
+            itemConfig.addSlotInfo(DataType.INPUT, InventorySlotInfo(true, false, inputSlot))
             itemConfig.addSlotInfo(DataType.OUTPUT, InventorySlotInfo(false, true, outputSlot))
             itemConfig.addSlotInfo(DataType.ENERGY, InventorySlotInfo(true, true, energySlot))
+            itemConfig.fill(DataType.INPUT)
             itemConfig.setDataType(DataType.OUTPUT, RelativeSide.BOTTOM)
             itemConfig.isEjecting = true
         }
@@ -187,8 +199,18 @@ class ReductionFurnaceBlockEntity(
 
     override fun getInitialInventory(listener: IContentsListener?): IInventorySlotHolder {
         val builder = InventorySlotHelper.forSideWithConfig(this::getDirection, this::getConfig)
+        inputSlot = InputInventorySlot.at(
+            { stack ->
+                val currentLevel = level ?: return@at true
+                hasMatchingItemRecipe(currentLevel, stack)
+            },
+            listener,
+            INPUT_SLOT_X,
+            INPUT_SLOT_Y
+        )
         outputSlot = OutputInventorySlot.at(listener, OUTPUT_SLOT_X, OUTPUT_SLOT_Y)
         energySlot = EnergyInventorySlot.fillOrConvert(energyContainer, this::getLevel, listener, ENERGY_SLOT_X, ENERGY_SLOT_Y)
+        builder.addSlot(inputSlot)
         builder.addSlot(outputSlot)
         builder.addSlot(energySlot)
         return builder.build()
@@ -219,6 +241,7 @@ class ReductionFurnaceBlockEntity(
 
     private fun processReduction() {
         val currentLevel = level ?: return
+        val itemStack = inputSlot.stack
         val gasStack = inputGasTank.stack
         val fluidStack = inputFluidTank.fluid
 
@@ -228,7 +251,7 @@ class ReductionFurnaceBlockEntity(
             return
         }
 
-        val recipe = findRecipe(currentLevel, gasStack, fluidStack)
+        val recipe = findRecipe(currentLevel, itemStack, gasStack, fluidStack)
         if (recipe == null) {
             operatingTicks = 0
             active = false
@@ -245,9 +268,12 @@ class ReductionFurnaceBlockEntity(
             return
         }
 
+        val itemNeeded = recipe.itemInput?.getNeededAmount(itemStack)?.toInt() ?: 0
         val gasNeeded = recipe.gasInput.getNeededAmount(gasStack)
         val fluidNeeded = recipe.fluidInput.getNeededAmount(fluidStack).toInt()
-        if (gasNeeded <= 0 || fluidNeeded <= 0 || inputGasTank.stored < gasNeeded || inputFluidTank.fluidAmount < fluidNeeded) {
+        if ((recipe.itemInput != null && (itemNeeded <= 0 || itemStack.count < itemNeeded)) ||
+            gasNeeded <= 0 || fluidNeeded <= 0 || inputGasTank.stored < gasNeeded || inputFluidTank.fluidAmount < fluidNeeded
+        ) {
             operatingTicks = 0
             active = false
             return
@@ -287,6 +313,9 @@ class ReductionFurnaceBlockEntity(
 
         if (operatingTicks >= ticksRequired) {
             operatingTicks = 0
+            if (itemNeeded > 0) {
+                inputSlot.shrinkStack(itemNeeded, Action.EXECUTE)
+            }
             inputGasTank.extract(gasNeeded, Action.EXECUTE, AutomationType.INTERNAL)
             inputFluidTank.extract(fluidNeeded, Action.EXECUTE, AutomationType.INTERNAL)
             if (!itemOut.isEmpty) {
@@ -313,12 +342,20 @@ class ReductionFurnaceBlockEntity(
     fun getRequiredTemperature(): Double {
         val defaultTemp = ReductionRecipe.Serializer.DEFAULT_MIN_TEMPERATURE
         val currentLevel = level ?: return defaultTemp
+        val itemStack = inputSlot.stack
         val gasStack = inputGasTank.stack
         val fluidStack = inputFluidTank.fluid
         if (!gasStack.isEmpty && !fluidStack.isEmpty) {
-            findRecipe(currentLevel, gasStack, fluidStack)?.let { return it.minTemperature }
+            findRecipe(currentLevel, itemStack, gasStack, fluidStack)?.let { return it.minTemperature }
         }
         return defaultTemp
+    }
+
+    private fun hasMatchingItemRecipe(level: Level, stack: ItemStack): Boolean {
+        if (stack.isEmpty) return false
+        return level.recipeManager
+            .getAllRecipesFor(ModRecipes.REDUCTION_TYPE.get())
+            .any { it.matchesItemType(stack) }
     }
 
     private fun hasMatchingGasRecipe(level: Level, gas: Gas): Boolean {
@@ -335,10 +372,10 @@ class ReductionFurnaceBlockEntity(
             .any { it.matchesFluidType(fluidStack) }
     }
 
-    private fun findRecipe(level: Level, gasStack: GasStack, fluidStack: FluidStack): ReductionRecipe? {
+    private fun findRecipe(level: Level, itemStack: ItemStack, gasStack: GasStack, fluidStack: FluidStack): ReductionRecipe? {
         return level.recipeManager
             .getAllRecipesFor(ModRecipes.REDUCTION_TYPE.get())
-            .firstOrNull { it.matches(gasStack, fluidStack) }
+            .firstOrNull { it.matches(itemStack, gasStack, fluidStack) }
     }
 
     override fun load(nbt: CompoundTag) {

@@ -9,6 +9,8 @@
     "expandedmekanism:neodymium_ore",
     "expandedmekanism:deepslate_neodymium_ore",
     "expandedmekanism:tungsten_ore",
-    "expandedmekanism:deepslate_tungsten_ore"
+    "expandedmekanism:deepslate_tungsten_ore",
+    "expandedmekanism:bauxite_ore",
+    "expandedmekanism:deepslate_bauxite_ore"
   ]
 }

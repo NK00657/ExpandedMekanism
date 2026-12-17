@@ -1,0 +1,12 @@
+{
+  "type": "mekanism:enriching",
+  "input": {
+    "ingredient": {
+      "tag": "forge:ores/bauxite"
+    }
+  },
+  "output": {
+    "count": 2,
+    "item": "expandedmekanism:bauxite_dust"
+  }
+}

@@ -4,6 +4,8 @@ import io.github.nk00657.expandedmekanism.ExpandedMekanism
 import io.github.nk00657.expandedmekanism.client.gui.GuiAirVent
 import io.github.nk00657.expandedmekanism.client.gui.GuiChlorinationReactor
 import io.github.nk00657.expandedmekanism.client.gui.GuiDistillationController
+// ADDED: 高温電解槽GUI登録のためGuiHighTempElectrolyzerをインポート
+import io.github.nk00657.expandedmekanism.client.gui.GuiHighTempElectrolyzer
 import io.github.nk00657.expandedmekanism.client.gui.GuiMeltingFurnace
 import io.github.nk00657.expandedmekanism.client.gui.GuiOilPumpJack
 // ADDED: 重合反応槽GUI登録のためGuiPolymerizerをインポート
@@ -40,6 +42,8 @@ object ClientRegistration {
             MenuScreens.register(ModContainerTypes.AIR_VENT.get(), ::GuiAirVent)
             // ADDED: 真空精密加工機（Precision Fabricator）のGUIスクリーンを紐付け
             MenuScreens.register(ModContainerTypes.PRECISION_FABRICATOR.get(), ::GuiPrecisionFabricator)
+            // ADDED: 高温電解槽（High-Temperature Electrolyzer）のGUIスクリーンを紐付け
+            MenuScreens.register(ModContainerTypes.HIGH_TEMP_ELECTROLYZER.get(), ::GuiHighTempElectrolyzer)
         }
     }
 }

@@ -6,6 +6,7 @@ import io.github.nk00657.expandedmekanism.common.resource.OreResource
 import io.github.nk00657.expandedmekanism.registry.ModBlocks
 import net.minecraft.core.HolderLookup
 import net.minecraft.data.PackOutput
+import net.minecraft.resources.ResourceLocation
 import net.minecraft.tags.BlockTags
 import net.minecraftforge.common.Tags
 import net.minecraftforge.common.data.BlockTagsProvider
@@ -49,5 +50,16 @@ class ModBlockTagProvider(
             tag(resource.storageBlockTagBlock).add(storageBlock)
             storageBlocksTag.add(rawBlock, storageBlock)
         }
+
+        // ADDED: ボーキサイト鉱石（通常・深層岩版）のツール適正（鉄以上）およびForge鉱石タグを登録
+        val bauxiteOre = ModBlocks.BAUXITE_ORE.block
+        val deepslateBauxiteOre = ModBlocks.DEEPSLATE_BAUXITE_ORE.block
+        @Suppress("DEPRECATION")
+        val bauxiteOreBlockTag = BlockTags.create(ResourceLocation("forge", "ores/bauxite"))
+        ironTag.add(bauxiteOre, deepslateBauxiteOre)
+        oresTag.add(bauxiteOre, deepslateBauxiteOre)
+        stoneOresTag.add(bauxiteOre)
+        deepslateOresTag.add(deepslateBauxiteOre)
+        tag(bauxiteOreBlockTag).add(bauxiteOre, deepslateBauxiteOre)
     }
 }

@@ -1,0 +1,13 @@
+{
+  "type": "mekanism:crushing",
+  "input": {
+    "amount": 2,
+    "ingredient": {
+      "item": "expandedmekanism:red_mud"
+    }
+  },
+  "output": {
+    "count": 4,
+    "item": "minecraft:iron_nugget"
+  }
+}

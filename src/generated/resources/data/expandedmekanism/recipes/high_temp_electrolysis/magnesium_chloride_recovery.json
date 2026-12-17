@@ -1,0 +1,18 @@
+{
+  "type": "expandedmekanism:high_temp_electrolysis",
+  "duration": 100,
+  "fluidInput": {
+    "amount": 200,
+    "fluid": "expandedmekanism:molten_magnesium_chloride"
+  },
+  "gasOutput": {
+    "amount": 200,
+    "gas": "mekanism:chlorine"
+  },
+  "heatConsumption": 120.0,
+  "itemOutput": {
+    "count": 2,
+    "item": "expandedmekanism:magnesium_dust"
+  },
+  "minTemperature": 1000.0
+}

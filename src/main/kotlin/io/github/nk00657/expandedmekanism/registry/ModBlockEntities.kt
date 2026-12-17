@@ -5,6 +5,8 @@ import io.github.nk00657.expandedmekanism.common.tile.duct.AirDuctBlockEntity
 import io.github.nk00657.expandedmekanism.common.tile.duct.AirVentBlockEntity
 import io.github.nk00657.expandedmekanism.common.tile.machine.ChlorinationReactorBlockEntity
 import io.github.nk00657.expandedmekanism.common.tile.machine.DistillationControllerBlockEntity
+// ADDED: 高温電解槽のBlockEntity登録のためインポート
+import io.github.nk00657.expandedmekanism.common.tile.machine.HighTempElectrolyzerBlockEntity
 import io.github.nk00657.expandedmekanism.common.tile.machine.KeroseneHeaterBlockEntity
 import io.github.nk00657.expandedmekanism.common.tile.machine.MeltingFurnaceBlockEntity
 import io.github.nk00657.expandedmekanism.common.tile.machine.OilPumpJackBlockEntity
@@ -66,6 +68,10 @@ object ModBlockEntities {
     // ADDED: T6真空精密加工機（Precision Fabricator）のBlockEntityTypeを登録
     val PRECISION_FABRICATOR: TileEntityTypeRegistryObject<PrecisionFabricatorBlockEntity> =
         BLOCK_ENTITIES.register(ModBlocks.PRECISION_FABRICATOR, ::PrecisionFabricatorBlockEntity)
+
+    // ADDED: 高温電解槽（High-Temperature Electrolyzer）のBlockEntityTypeを登録
+    val HIGH_TEMP_ELECTROLYZER: TileEntityTypeRegistryObject<HighTempElectrolyzerBlockEntity> =
+        BLOCK_ENTITIES.register(ModBlocks.HIGH_TEMP_ELECTROLYZER, ::HighTempElectrolyzerBlockEntity)
 
     fun register(bus: IEventBus) {
         BLOCK_ENTITIES.register(bus)

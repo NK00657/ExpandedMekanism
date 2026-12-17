@@ -75,14 +75,14 @@ class GuiReductionFurnace(
             }
         )
 
-        // 60, 48: 還元反応進捗矢印座標(px)
+        // 69, 58: 還元反応進捗矢印座標(px) - 左側の任意入力アイテムスロット(48,55)と重ならない配置
         addRenderableWidget(
             GuiProgress(
                 IProgressInfoHandler { tile.getScaledProgress() },
                 ProgressType.RIGHT,
                 this,
-                60,
-                48
+                69,
+                58
             )
         )
 

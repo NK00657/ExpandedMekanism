@@ -1,0 +1,27 @@
+{
+  "type": "expandedmekanism:reduction",
+  "duration": 80,
+  "fluidInput": {
+    "amount": 200,
+    "tag": "forge:brine"
+  },
+  "fluidOutput": {
+    "amount": 200,
+    "fluid": "expandedmekanism:sodium_aluminate_solution"
+  },
+  "gasInput": {
+    "amount": 100,
+    "gas": "mekanism:oxygen"
+  },
+  "heatConsumption": 60.0,
+  "itemInput": {
+    "amount": 2,
+    "ingredient": {
+      "tag": "forge:dusts/bauxite"
+    }
+  },
+  "itemOutput": {
+    "item": "expandedmekanism:red_mud"
+  },
+  "minTemperature": 450.0
+}

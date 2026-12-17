@@ -1,0 +1,22 @@
+{
+  "type": "expandedmekanism:reduction",
+  "duration": 80,
+  "fluidInput": {
+    "amount": 200,
+    "fluid": "expandedmekanism:sodium_aluminate_solution"
+  },
+  "fluidOutput": {
+    "amount": 100,
+    "fluid": "minecraft:water"
+  },
+  "gasInput": {
+    "amount": 50,
+    "gas": "mekanism:hydrogen"
+  },
+  "heatConsumption": 30.0,
+  "itemOutput": {
+    "count": 2,
+    "item": "expandedmekanism:aluminum_hydroxide"
+  },
+  "minTemperature": 350.0
+}

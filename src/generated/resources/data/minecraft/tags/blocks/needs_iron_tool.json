@@ -7,6 +7,8 @@
     "expandedmekanism:magnesium_ore",
     "expandedmekanism:deepslate_magnesium_ore",
     "expandedmekanism:raw_magnesium_block",
-    "expandedmekanism:magnesium_block"
+    "expandedmekanism:magnesium_block",
+    "expandedmekanism:bauxite_ore",
+    "expandedmekanism:deepslate_bauxite_ore"
   ]
 }

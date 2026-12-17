@@ -10,12 +10,12 @@
     },
     {
       "ingredient": {
-        "tag": "mekanism:alloys/atomic"
+        "tag": "forge:ingots/aluminum"
       }
     },
     {
       "ingredient": {
-        "tag": "forge:ingots/neodymium"
+        "tag": "mekanism:alloys/atomic"
       }
     }
   ],

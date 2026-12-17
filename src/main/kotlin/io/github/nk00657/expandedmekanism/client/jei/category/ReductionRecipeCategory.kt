@@ -49,13 +49,15 @@ class ReductionRecipeCategory(
         private const val HEIGHT = 98
 
         private const val INPUT_GAS_X = 6
-        private const val INPUT_FLUID_X = 28
+        private const val INPUT_FLUID_X = 26
         private const val GAUGE_Y = 4
-        private const val PROGRESS_X = 56
+        private const val INPUT_SLOT_X = 48
+        private const val INPUT_SLOT_Y = 25
+        private const val PROGRESS_X = 70
         private const val PROGRESS_Y = 30
-        private const val OUTPUT_SLOT_X = 98
+        private const val OUTPUT_SLOT_X = 106
         private const val OUTPUT_SLOT_Y = 25
-        private const val OUTPUT_FLUID_X = 122
+        private const val OUTPUT_FLUID_X = 128
         private const val POWER_BAR_X = 156
         private const val POWER_BAR_Y = 6
 
@@ -73,6 +75,8 @@ class ReductionRecipeCategory(
     private val inputFluidGauge: GuiGauge<*> =
         addElement(GuiFluidGauge.getDummy(GaugeType.STANDARD.with(DataType.INPUT), this, INPUT_FLUID_X, GAUGE_Y))
 
+    private val inputSlot: GuiSlot = addSlot(SlotType.INPUT, INPUT_SLOT_X, INPUT_SLOT_Y)
+
     private val outputSlot: GuiSlot = addSlot(SlotType.OUTPUT, OUTPUT_SLOT_X, OUTPUT_SLOT_Y)
 
     private val outputFluidGauge: GuiGauge<*> =
@@ -86,6 +90,9 @@ class ReductionRecipeCategory(
     override fun setRecipe(builder: IRecipeLayoutBuilder, recipe: ReductionRecipe, focusGroup: IFocusGroup) {
         initGas(builder, RecipeIngredientRole.INPUT, inputGasGauge, recipe.gasInput.representations)
         initFluid(builder, RecipeIngredientRole.INPUT, inputFluidGauge, recipe.fluidInput.representations)
+        recipe.itemInput?.let { itemIng ->
+            initItem(builder, RecipeIngredientRole.INPUT, inputSlot, itemIng.representations)
+        }
         if (!recipe.itemOutput.isEmpty) {
             initItem(builder, RecipeIngredientRole.OUTPUT, outputSlot, listOf(recipe.itemOutput))
         }

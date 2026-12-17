@@ -4,6 +4,8 @@ import io.github.nk00657.expandedmekanism.ExpandedMekanism
 import io.github.nk00657.expandedmekanism.common.tile.duct.AirVentBlockEntity
 import io.github.nk00657.expandedmekanism.common.tile.machine.ChlorinationReactorBlockEntity
 import io.github.nk00657.expandedmekanism.common.tile.machine.DistillationControllerBlockEntity
+// ADDED: 高温電解槽のContainerType登録のためインポート
+import io.github.nk00657.expandedmekanism.common.tile.machine.HighTempElectrolyzerBlockEntity
 import io.github.nk00657.expandedmekanism.common.tile.machine.MeltingFurnaceBlockEntity
 import io.github.nk00657.expandedmekanism.common.tile.machine.OilPumpJackBlockEntity
 // ADDED: 重合反応槽のContainerType登録のためインポート
@@ -56,6 +58,10 @@ object ModContainerTypes {
     // ADDED: 真空精密加工機（Precision Fabricator）のContainerTypeを登録
     val PRECISION_FABRICATOR: ContainerTypeRegistryObject<MekanismTileContainer<PrecisionFabricatorBlockEntity>> =
         CONTAINER_TYPES.register(ModBlocks.PRECISION_FABRICATOR, PrecisionFabricatorBlockEntity::class.java)
+
+    // ADDED: 高温電解槽（High-Temperature Electrolyzer）のContainerTypeを登録
+    val HIGH_TEMP_ELECTROLYZER: ContainerTypeRegistryObject<MekanismTileContainer<HighTempElectrolyzerBlockEntity>> =
+        CONTAINER_TYPES.register(ModBlocks.HIGH_TEMP_ELECTROLYZER, HighTempElectrolyzerBlockEntity::class.java)
 
 
     fun register(bus: IEventBus) {

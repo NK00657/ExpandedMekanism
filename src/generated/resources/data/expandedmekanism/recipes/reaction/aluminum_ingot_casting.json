@@ -1,0 +1,21 @@
+{
+  "type": "mekanism:reaction",
+  "duration": 40,
+  "energyRequired": 200,
+  "fluidInput": {
+    "amount": 100,
+    "fluid": "expandedmekanism:molten_aluminum"
+  },
+  "gasInput": {
+    "amount": 20,
+    "gas": "mekanism:oxygen"
+  },
+  "itemInput": {
+    "ingredient": {
+      "item": "minecraft:snowball"
+    }
+  },
+  "itemOutput": {
+    "item": "expandedmekanism:aluminum_ingot"
+  }
+}

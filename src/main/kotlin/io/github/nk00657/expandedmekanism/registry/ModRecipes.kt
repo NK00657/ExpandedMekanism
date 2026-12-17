@@ -4,6 +4,7 @@ import io.github.nk00657.expandedmekanism.ExpandedMekanism
 // ADDED: 蒸留塔レシピの登録のためDistillationRecipeをインポート
 import io.github.nk00657.expandedmekanism.common.recipe.ChlorinationRecipe
 import io.github.nk00657.expandedmekanism.common.recipe.DistillationRecipe
+import io.github.nk00657.expandedmekanism.common.recipe.HighTempElectrolysisRecipe
 import io.github.nk00657.expandedmekanism.common.recipe.MeltingRecipe
 // ADDED: 重合反応槽レシピの登録のためPolymerizingRecipeをインポート
 import io.github.nk00657.expandedmekanism.common.recipe.PolymerizingRecipe
@@ -109,6 +110,17 @@ object ModRecipes {
 
     val PRECISION_FABRICATING_SERIALIZER: RegistryObject<RecipeSerializer<PrecisionFabricatingRecipe>> =
         RECIPE_SERIALIZERS.register("precision_fabricating") { PrecisionFabricatingRecipe.Serializer }
+
+    // ADDED: 高温電解槽（High-Temperature Electrolyzer）用のRecipeTypeとRecipeSerializerを登録
+    val HIGH_TEMP_ELECTROLYSIS_TYPE: RegistryObject<RecipeType<HighTempElectrolysisRecipe>> =
+        RECIPE_TYPES.register("high_temp_electrolysis") {
+            object : RecipeType<HighTempElectrolysisRecipe> {
+                override fun toString(): String = "${ExpandedMekanism.MOD_ID}:high_temp_electrolysis"
+            }
+        }
+
+    val HIGH_TEMP_ELECTROLYSIS_SERIALIZER: RegistryObject<RecipeSerializer<HighTempElectrolysisRecipe>> =
+        RECIPE_SERIALIZERS.register("high_temp_electrolysis") { HighTempElectrolysisRecipe.Serializer }
 
     fun register(bus: IEventBus) {
         RECIPE_TYPES.register(bus)

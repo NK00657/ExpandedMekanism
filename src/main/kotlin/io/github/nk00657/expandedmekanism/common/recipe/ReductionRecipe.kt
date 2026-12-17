@@ -12,6 +12,7 @@ import mekanism.api.math.FloatingLong
 import mekanism.api.recipes.MekanismRecipe
 import mekanism.api.recipes.ingredients.ChemicalStackIngredient.GasStackIngredient
 import mekanism.api.recipes.ingredients.FluidStackIngredient
+import mekanism.api.recipes.ingredients.ItemStackIngredient
 import mekanism.api.recipes.ingredients.creator.IngredientCreatorAccess
 import net.minecraft.network.FriendlyByteBuf
 import net.minecraft.resources.ResourceLocation
@@ -22,8 +23,8 @@ import net.minecraft.world.item.crafting.RecipeType
 import net.minecraftforge.fluids.FluidStack
 
 /**
- * 還元炉（Reduction Furnace）の汎用化学還元JSONレシピを表すクラス。
- * ガス入力と流体入力を高温・電力下で還元反応させ、アイテムおよび／または副生流体を出力する。
+ * 還元炉（Reduction Furnace）の汎用化学還元・反応JSONレシピを表すクラス。
+ * ガス入力と流体入力（および任意のアイテム入力1枠）を高温・電力下で反応させ、アイテムおよび／または副生流体を出力する。
  */
 class ReductionRecipe(
     id: ResourceLocation,
@@ -34,7 +35,9 @@ class ReductionRecipe(
     val minTemperature: Double,
     val heatConsumption: Double,
     val duration: Int,
-    energyMultiplier: FloatingLong
+    energyMultiplier: FloatingLong,
+    // ADDED: バイヤー法等（ボーキサイト粉末＋塩水等）に対応するための任意アイテム入力
+    val itemInput: ItemStackIngredient? = null
 ) : MekanismRecipe(id) {
 
     // 外部からの変更を防ぐため不変・コピーを保持する
@@ -53,19 +56,41 @@ class ReductionRecipe(
     fun matchesFluidType(fluidStack: FluidStack): Boolean = fluidInput.testType(fluidStack)
 
     /**
-     * 入力ガス・入力流体の両方がレシピ条件（種類・数量）を満たすか判定する。
+     * 入力アイテムの種類が一致するか判定する（スロット受け入れ判定用）。
+     */
+    fun matchesItemType(stack: ItemStack): Boolean =
+        !stack.isEmpty && itemInput != null && itemInput.testType(stack)
+
+    /**
+     * 入力ガス・入力流体（・任意入力アイテム）のすべてがレシピ条件（種類・数量）を満たすか判定する。
+     */
+    fun matches(itemStack: ItemStack, gasStack: GasStack, fluidStack: FluidStack): Boolean {
+        val itemOk = if (itemInput != null) {
+            !itemStack.isEmpty && itemInput.test(itemStack)
+        } else {
+            itemStack.isEmpty
+        }
+        return itemOk && gasInput.test(gasStack) && fluidInput.test(fluidStack)
+    }
+
+    /**
+     * 互換用：アイテム入力不要のレシピ向けにガス・流体条件のみを判定する。
      */
     fun matches(gasStack: GasStack, fluidStack: FluidStack): Boolean {
-        return gasInput.test(gasStack) && fluidInput.test(fluidStack)
+        return itemInput == null && gasInput.test(gasStack) && fluidInput.test(fluidStack)
     }
 
     override fun isIncomplete(): Boolean {
-        return gasInput.hasNoMatchingInstances() || fluidInput.hasNoMatchingInstances()
+        return (itemInput != null && itemInput.hasNoMatchingInstances()) ||
+            gasInput.hasNoMatchingInstances() ||
+            fluidInput.hasNoMatchingInstances()
     }
 
     override fun write(buffer: FriendlyByteBuf) {
         gasInput.write(buffer)
         fluidInput.write(buffer)
+        buffer.writeBoolean(itemInput != null)
+        itemInput?.write(buffer)
         buffer.writeItem(itemOutput)
         fluidOutput.writeToPacket(buffer)
         buffer.writeDouble(minTemperature)
@@ -82,6 +107,7 @@ class ReductionRecipe(
 
         const val KEY_GAS_INPUT = JsonConstants.GAS_INPUT
         const val KEY_FLUID_INPUT = JsonConstants.FLUID_INPUT
+        const val KEY_ITEM_INPUT = JsonConstants.ITEM_INPUT
         const val KEY_ITEM_OUTPUT = JsonConstants.ITEM_OUTPUT
         const val KEY_FLUID_OUTPUT = JsonConstants.FLUID_OUTPUT
         const val KEY_MIN_TEMPERATURE = "minTemperature"
@@ -106,6 +132,11 @@ class ReductionRecipe(
         override fun fromJson(recipeId: ResourceLocation, json: JsonObject): ReductionRecipe {
             val gasInput = IngredientCreatorAccess.gas().deserialize(readElement(json, KEY_GAS_INPUT))
             val fluidInput = IngredientCreatorAccess.fluid().deserialize(readElement(json, KEY_FLUID_INPUT))
+            val itemInput = if (json.has(KEY_ITEM_INPUT)) {
+                IngredientCreatorAccess.item().deserialize(readElement(json, KEY_ITEM_INPUT))
+            } else {
+                null
+            }
 
             val itemOutput = if (json.has(KEY_ITEM_OUTPUT)) {
                 SerializerHelper.getItemStack(json, KEY_ITEM_OUTPUT)
@@ -147,13 +178,19 @@ class ReductionRecipe(
                 minTemp,
                 heatCost,
                 duration,
-                energyMultiplier
+                energyMultiplier,
+                itemInput
             )
         }
 
         override fun fromNetwork(recipeId: ResourceLocation, buffer: FriendlyByteBuf): ReductionRecipe {
             val gasInput = IngredientCreatorAccess.gas().read(buffer)
             val fluidInput = IngredientCreatorAccess.fluid().read(buffer)
+            val itemInput = if (buffer.readBoolean()) {
+                IngredientCreatorAccess.item().read(buffer)
+            } else {
+                null
+            }
             val itemOutput = buffer.readItem()
             val fluidOutput = FluidStack.readFromPacket(buffer)
             val minTemp = buffer.readDouble()
@@ -169,7 +206,8 @@ class ReductionRecipe(
                 minTemp,
                 heatCost,
                 duration,
-                energyMultiplier
+                energyMultiplier,
+                itemInput
             )
         }
 

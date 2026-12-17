@@ -194,6 +194,8 @@ class ModLanguageProvider(
             add(ExpandedLang.JEI_DURATION.translationKey, "所要時間: %1\$s tick (%2\$s秒)")
             add(ExpandedLang.JEI_ENERGY_USAGE.translationKey, "消費電力: %1\$s/t (計 %2\$s)")
             add(ExpandedLang.JEI_MAX_AIR.translationKey, "真空条件: 空気残量 %1\$s mB 以下")
+            add(ExpandedLang.JEI_CATALYST_CHANCE.translationKey, "触媒消費率: %1\$s%%")
+            add(ExpandedLang.JEI_CATALYST_NO_CONSUME.translationKey, "触媒: 消費なし")
         } else {
             add(ExpandedLang.JEI_TEMPERATURE_RANGE.translationKey, "Temp: %1\$s - %2\$s")
             add(ExpandedLang.JEI_TEMPERATURE_MIN.translationKey, "Min Temp: >= %1\$s")
@@ -201,6 +203,8 @@ class ModLanguageProvider(
             add(ExpandedLang.JEI_DURATION.translationKey, "Time: %1\$s ticks (%2\$ss)")
             add(ExpandedLang.JEI_ENERGY_USAGE.translationKey, "Energy: %1\$s/t (Total %2\$s)")
             add(ExpandedLang.JEI_MAX_AIR.translationKey, "Vacuum: Air <= %1\$s mB")
+            add(ExpandedLang.JEI_CATALYST_CHANCE.translationKey, "Catalyst Consume: %1\$s%%")
+            add(ExpandedLang.JEI_CATALYST_NO_CONSUME.translationKey, "Catalyst: Not Consumed")
         }
     }
 

@@ -1,0 +1,12 @@
+{
+  "type": "mekanism:enriching",
+  "input": {
+    "ingredient": {
+      "item": "expandedmekanism:red_mud"
+    }
+  },
+  "output": {
+    "count": 2,
+    "item": "minecraft:clay_ball"
+  }
+}

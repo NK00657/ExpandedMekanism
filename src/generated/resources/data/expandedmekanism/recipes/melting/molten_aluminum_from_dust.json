@@ -1,0 +1,15 @@
+{
+  "type": "expandedmekanism:melting",
+  "duration": 30,
+  "heatConsumption": 70.0,
+  "input": {
+    "ingredient": {
+      "tag": "forge:dusts/aluminum"
+    }
+  },
+  "minTemperature": 933.0,
+  "output": {
+    "amount": 100,
+    "fluid": "expandedmekanism:molten_aluminum"
+  }
+}

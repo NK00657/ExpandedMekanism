@@ -46,6 +46,18 @@ class ModWorldGenProvider(
         private fun biomeModifierKey(resource: OreResource) =
             ResourceKey.create(ForgeRegistries.Keys.BIOME_MODIFIERS, ExpandedMekanism.rl("add_${resource.registryName}_ore"))
 
+        // ADDED: ボーキサイト鉱石のワールド生成パラメータ（浅〜中層 Y=8..72 に比較的多く生成）
+        private const val BAUXITE_VEIN_SIZE = 9
+        private const val BAUXITE_VEINS_PER_CHUNK = 8
+        private const val BAUXITE_MIN_Y = 8
+        private const val BAUXITE_MAX_Y = 72
+        private val BAUXITE_CONFIGURED_KEY: ResourceKey<ConfiguredFeature<*, *>> =
+            ResourceKey.create(Registries.CONFIGURED_FEATURE, ExpandedMekanism.rl("bauxite_ore"))
+        private val BAUXITE_PLACED_KEY: ResourceKey<PlacedFeature> =
+            ResourceKey.create(Registries.PLACED_FEATURE, ExpandedMekanism.rl("bauxite_ore"))
+        private val BAUXITE_BIOME_MODIFIER_KEY =
+            ResourceKey.create(ForgeRegistries.Keys.BIOME_MODIFIERS, ExpandedMekanism.rl("add_bauxite_ore"))
+
         private val BUILDER: RegistrySetBuilder = RegistrySetBuilder()
             .add(Registries.CONFIGURED_FEATURE) { context: BootstapContext<ConfiguredFeature<*, *>> ->
                 val stoneReplaceable = TagMatchTest(BlockTags.STONE_ORE_REPLACEABLES)
@@ -67,6 +79,16 @@ class ModWorldGenProvider(
                         ConfiguredFeature(Feature.ORE, OreConfiguration(targets, resource.veinSize))
                     )
                 }
+
+                // ADDED: ボーキサイト鉱石（通常・深層岩版）のConfiguredFeature登録
+                val bauxiteTargets = listOf(
+                    OreConfiguration.target(stoneReplaceable, ModBlocks.BAUXITE_ORE.block.defaultBlockState()),
+                    OreConfiguration.target(deepslateReplaceable, ModBlocks.DEEPSLATE_BAUXITE_ORE.block.defaultBlockState())
+                )
+                context.register(
+                    BAUXITE_CONFIGURED_KEY,
+                    ConfiguredFeature(Feature.ORE, OreConfiguration(bauxiteTargets, BAUXITE_VEIN_SIZE))
+                )
             }
             .add(Registries.PLACED_FEATURE) { context: BootstapContext<PlacedFeature> ->
                 val configuredFeatures = context.lookup(Registries.CONFIGURED_FEATURE)
@@ -87,6 +109,21 @@ class ModWorldGenProvider(
                         PlacedFeature(configuredFeatures.getOrThrow(configuredKey(resource)), placements)
                     )
                 }
+
+                // ADDED: ボーキサイト鉱石のPlacedFeature登録（浅〜中層 Y=8..72 三角分布）
+                val bauxitePlacements = listOf(
+                    CountPlacement.of(BAUXITE_VEINS_PER_CHUNK),
+                    InSquarePlacement.spread(),
+                    HeightRangePlacement.triangle(
+                        VerticalAnchor.absolute(BAUXITE_MIN_Y),
+                        VerticalAnchor.absolute(BAUXITE_MAX_Y)
+                    ),
+                    BiomeFilter.biome()
+                )
+                context.register(
+                    BAUXITE_PLACED_KEY,
+                    PlacedFeature(configuredFeatures.getOrThrow(BAUXITE_CONFIGURED_KEY), bauxitePlacements)
+                )
             }
             .add(ForgeRegistries.Keys.BIOME_MODIFIERS) { context ->
                 val biomes = context.lookup(Registries.BIOME)
@@ -103,6 +140,16 @@ class ModWorldGenProvider(
                         )
                     )
                 }
+
+                // ADDED: ボーキサイト鉱石をオーバーワールド全バイオームへ追加するBiomeModifier登録
+                context.register(
+                    BAUXITE_BIOME_MODIFIER_KEY,
+                    ForgeBiomeModifiers.AddFeaturesBiomeModifier(
+                        overworldBiomes,
+                        HolderSet.direct(placedFeatures.getOrThrow(BAUXITE_PLACED_KEY)),
+                        GenerationStep.Decoration.UNDERGROUND_ORES
+                    )
+                )
             }
     }
 }

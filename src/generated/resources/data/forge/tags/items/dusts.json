@@ -4,6 +4,10 @@
     "expandedmekanism:nickel_dust",
     "expandedmekanism:magnesium_dust",
     "expandedmekanism:neodymium_dust",
-    "expandedmekanism:tungsten_dust"
+    "expandedmekanism:tungsten_dust",
+    "expandedmekanism:bauxite_dust",
+    "expandedmekanism:aluminum_dust",
+    "expandedmekanism:alumina",
+    "expandedmekanism:cryolite"
   ]
 }

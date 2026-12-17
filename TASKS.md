@@ -1,36 +1,32 @@
-# タスク：T6「超越（Transcendent）」基盤（極限合金・超越制御回路・拡張筐体・真空精密加工機）の実装
+# タスク：高温電解槽（High-Temperature Electrolyzer）の実装とホール・エルー法レシピの接続
 
 ## 目的
-T5（究極）までの冶金吹込機ルートから脱却し、V2の真空システム（`AirDuct` / `AirVent`）と既存素材（チタン・エアロゲル・炭化タングステン・ネオジム磁石）を統合するT6基盤を実装する。
+バニラMekanismの電解分離機は温度管理（`IHeatHandler`）を持たないため、Mixinによる改造を避け、温度条件・高電力消費を備えた汎用的な電解機械「高温電解槽」を新設する。
+まずはアルミニウム精錬（ホール・エルー法）および塩化マグネシウム回収ループの受け皿として利用できるようにする。
 
 ## 実装要件
 
-### 1. 新規アイテム・ブロックの登録
-- **アイテム（`ModItems`）**:
-  - `extreme_alloy`（極限合金）：T6〜の基本合金
-  - `transcendent_control_circuit`（超越制御回路）：T6制御回路
-- **ブロック（`ModBlocks`）**:
-  - `expanded_casing`（拡張筐体）：T6〜T8共通の機械筐体ブロック
-- **新規機械（`ModBlocks` / `ModBlockEntities` / GUI / Container / Recipe / JEI）**:
-  - `precision_fabricator`（真空精密加工機）
+### 1. 新規機械：`high_temp_electrolyzer`（高温電解槽）
+- **スロット構成（汎用設計）**:
+  - 入力：アイテム **最大2スロット**（例：`alumina` ＋ `cryolite` 等）、流体 **1スロット**、またはガス **1スロット**
+  - 出力：アイテム **1スロット**、流体 **1スロット**、ガス **1スロット**
+  - ※ホール・エルー法（固体＋液体／固体 → 溶融金属＋廃ガス）だけでなく、今後の他レシピにも対応できるよう柔軟なJSONレシピ形式にする。
+- **物理条件・エネルギー**:
+  - `IHeatHandler` を統合し、レシピごとに指定された目標温度（例：ホール・エルー法なら約 `1,250 K` ≒ 977℃）以上のときのみ加工が進行する。
+  - Mekanism標準の電力バッファおよび `Upgrade.SPEED` / `Upgrade.ENERGY` に対応する。
+  - 消費電力は高めに設定（基準消費電力は定数化し、意図を日本語コメントで明記）。
+- **GUI・Container・JEI**:
+  - `GuiMekanismTile` を継承し、エネルギーバー・温度表示（またはヒートゲージ）・流体/ガスゲージ・各スロットを配置する。
+  - JEIカテゴリを追加し、必要温度・消費電力・入出力をすべて表示する。
 
-### 2. 真空精密加工機（`precision_fabricator`）の仕様
-- **入力スロット**: 最大 **4スロット**（回路＋複数中間素材を組み合わせる精密加工用）
-- **出力スロット**: 1スロット
-- **真空条件（`IAirDuctHandler`）**:
-  - 内部空気タンク（容量例：`10,000 mB`）を持ち、Mekanism標準の `GAS_HANDLER` には非公開とする。
-  - 空気残量が閾値（例：`50 mB`）以下のときのみ加工が進行する。稼働中に閾値を超えた場合は進行を一時停止またはリセットする。
-- **電力・アップグレード**:
-  - 基準消費電力と電力バッファを設定し、Mekanism標準の `Upgrade.SPEED` / `Upgrade.ENERGY` に対応する。
-- **カスタムJSONレシピタイプ**: `precision_fabricating`（`ingredients` 配列で1〜4個の `Ingredient`、出力 `ItemStack`、必要時間・消費電力を定義）。
+### 2. レシピの実装（JSON DataGen）
+- **ホール・エルー法（アルミニウム）**:
+  - 機械：`high_temp_electrolyzer`
+  - 入力：`alumina` ＋ `cryolite`（少消費または触媒扱い）＋ コークス（炭素陽極）
+  - 条件：目標温度 `1,250 K` 以上、高電力
+  - 出力：`molten_aluminum`（流体）＋ 廃ガス（一酸化炭素／二酸化炭素）
+- **（任意・余裕があれば）塩化マグネシウムの電解回収**:
+  - 入力：`molten_magnesium_chloride`（流体）
+  - 条件：目標温度 `1,000 K` 以上
+  - 出力：`magnesium_dust`（アイテム）＋ `chlorine`（ガス）
 
-### 3. レシピの実装（JSON DataGen）
-- **極限合金（`extreme_alloy`）**:
-  - 機械：`VacuumArcFurnace`（真空アーク溶解炉）
-  - 材料：`titanium_ingot` ＋ `mekanism:alloy_atomic` ＋ `neodymium_ingot`（または `#forge:ingots/neodymium`）
-- **超越制御回路（`transcendent_control_circuit`）**:
-  - 機械：`PrecisionFabricator`（真空精密加工機）
-  - 材料：`mekanism:ultimate_control_circuit` ＋ `aerogel` ＋ `extreme_alloy` ＋ `tungsten_carbide`
-- **拡張筐体（`expanded_casing`）**:
-  - 機械：通常の作業台レシピ（`ShapedRecipe`）
-  - 材料案：外枠に `extreme_alloy`、四隅に `tungsten_carbide`、中央に `mekanism:steel_casing`（または `neodymium_magnet` 等を組み込んだT6らしい構成）

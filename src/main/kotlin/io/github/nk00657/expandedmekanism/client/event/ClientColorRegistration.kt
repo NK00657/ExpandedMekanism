@@ -24,6 +24,9 @@ object ClientColorRegistration {
     // 24bit RGB (0x00RRGGBB) に不透明Alpha (0xFF000000) を付与するマスク
     private const val ALPHA_OPAQUE_MASK = 0xFF000000.toInt()
 
+    // 0xC86B42: ボーキサイト鉱石特有の酸化鉄を含む赤褐色ティント(RGB)
+    private const val BAUXITE_TINT = 0xC86B42
+
     /**
      * アイテムおよび BlockItem 用のカラーハンドラを登録する。
      */
@@ -63,6 +66,14 @@ object ClientColorRegistration {
             event.register(fullTintItemColor, ModBlocks.STORAGE_BLOCKS.getValue(resource).asItem())
             event.register(fullTintItemColor, ModBlocks.RAW_BLOCKS.getValue(resource).asItem())
         }
+
+        // ADDED: ボーキサイト鉱石（通常・深層岩版）BlockItemの鉱脈オーバーレイ着色
+        val bauxiteArgb = ALPHA_OPAQUE_MASK or BAUXITE_TINT
+        val bauxiteItemColor = ItemColor { _, tintIndex ->
+            if (tintIndex == 1) bauxiteArgb else NO_TINT
+        }
+        event.register(bauxiteItemColor, ModBlocks.BAUXITE_ORE.asItem())
+        event.register(bauxiteItemColor, ModBlocks.DEEPSLATE_BAUXITE_ORE.asItem())
     }
 
     /**
@@ -85,5 +96,13 @@ object ClientColorRegistration {
             event.register(fullTintBlockColor, ModBlocks.STORAGE_BLOCKS.getValue(resource).block)
             event.register(fullTintBlockColor, ModBlocks.RAW_BLOCKS.getValue(resource).block)
         }
+
+        // ADDED: ボーキサイト鉱石（通常・深層岩版）配置ブロックの鉱脈オーバーレイ着色
+        val bauxiteArgb = ALPHA_OPAQUE_MASK or BAUXITE_TINT
+        val bauxiteBlockColor = BlockColor { _, _, _, tintIndex ->
+            if (tintIndex == 1) bauxiteArgb else NO_TINT
+        }
+        event.register(bauxiteBlockColor, ModBlocks.BAUXITE_ORE.block)
+        event.register(bauxiteBlockColor, ModBlocks.DEEPSLATE_BAUXITE_ORE.block)
     }
 }

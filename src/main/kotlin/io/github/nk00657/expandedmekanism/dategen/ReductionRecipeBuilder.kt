@@ -8,6 +8,7 @@ import mekanism.api.datagen.recipe.MekanismRecipeBuilder
 import mekanism.api.math.FloatingLong
 import mekanism.api.recipes.ingredients.ChemicalStackIngredient.GasStackIngredient
 import mekanism.api.recipes.ingredients.FluidStackIngredient
+import mekanism.api.recipes.ingredients.ItemStackIngredient
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.world.item.ItemStack
 import net.minecraftforge.fluids.FluidStack
@@ -23,7 +24,8 @@ class ReductionRecipeBuilder(
     private val minTemperature: Double = ReductionRecipe.Serializer.DEFAULT_MIN_TEMPERATURE,
     private val heatConsumption: Double = ReductionRecipe.Serializer.DEFAULT_HEAT_CONSUMPTION,
     private val duration: Int = ReductionRecipe.Serializer.DEFAULT_DURATION,
-    private var energyMultiplier: FloatingLong = ReductionRecipe.Serializer.DEFAULT_ENERGY_MULTIPLIER
+    private var energyMultiplier: FloatingLong = ReductionRecipe.Serializer.DEFAULT_ENERGY_MULTIPLIER,
+    private val itemInput: ItemStackIngredient? = null
 ) : MekanismRecipeBuilder<ReductionRecipeBuilder>(
     ResourceLocation(ExpandedMekanism.MOD_ID, "reduction")
 ) {
@@ -38,6 +40,9 @@ class ReductionRecipeBuilder(
             override fun serializeRecipeData(json: JsonObject) {
                 json.add(ReductionRecipe.Serializer.KEY_GAS_INPUT, gasInput.serialize())
                 json.add(ReductionRecipe.Serializer.KEY_FLUID_INPUT, fluidInput.serialize())
+                if (itemInput != null) {
+                    json.add(ReductionRecipe.Serializer.KEY_ITEM_INPUT, itemInput.serialize())
+                }
                 if (!itemOutput.isEmpty) {
                     json.add(
                         ReductionRecipe.Serializer.KEY_ITEM_OUTPUT,
@@ -71,7 +76,8 @@ class ReductionRecipeBuilder(
             minTemperature: Double = ReductionRecipe.Serializer.DEFAULT_MIN_TEMPERATURE,
             heatConsumption: Double = ReductionRecipe.Serializer.DEFAULT_HEAT_CONSUMPTION,
             duration: Int = ReductionRecipe.Serializer.DEFAULT_DURATION,
-            energyMultiplier: FloatingLong = ReductionRecipe.Serializer.DEFAULT_ENERGY_MULTIPLIER
+            energyMultiplier: FloatingLong = ReductionRecipe.Serializer.DEFAULT_ENERGY_MULTIPLIER,
+            itemInput: ItemStackIngredient? = null
         ): ReductionRecipeBuilder {
             require(!itemOutput.isEmpty || !fluidOutput.isEmpty) {
                 "Reduction recipe requires at least one non-empty item or fluid output."
@@ -86,7 +92,8 @@ class ReductionRecipeBuilder(
                 minTemperature,
                 heatConsumption,
                 duration,
-                energyMultiplier
+                energyMultiplier,
+                itemInput
             )
         }
     }

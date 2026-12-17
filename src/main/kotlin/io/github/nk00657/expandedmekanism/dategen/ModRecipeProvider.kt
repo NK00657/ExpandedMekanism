@@ -21,8 +21,10 @@ import net.minecraft.resources.ResourceLocation
 import net.minecraft.tags.FluidTags
 import net.minecraft.tags.ItemTags
 import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.Items
 import net.minecraft.world.item.crafting.Ingredient
 import net.minecraft.world.level.block.Blocks
+import net.minecraft.world.level.material.Fluids
 import net.minecraftforge.common.Tags
 import net.minecraftforge.fluids.FluidStack
 import java.util.function.Consumer
@@ -49,6 +51,8 @@ class ModRecipeProvider(
         buildTranscendentIntermediateRecipes(consumer)
         // ADDED: T6「超越（Transcendent）」基盤レシピ（極限合金・超越制御回路・拡張筐体）を追加
         buildTranscendentFoundationRecipes(consumer)
+        // ADDED: 高温電解槽（ホール・エルー法 / 塩化マグネシウム電解回収）およびアルミニウム精錬レシピを追加
+        buildHighTempElectrolysisAndAluminumRecipes(consumer)
         buildMachineCraftingRecipes(consumer)
     }
 
@@ -624,13 +628,14 @@ class ModRecipeProvider(
     private fun buildTranscendentFoundationRecipes(consumer: Consumer<FinishedRecipe>) {
         val itemCreator = IngredientCreatorAccess.item()
 
-        // 1. 極限合金（真空アーク溶解炉：チタンインゴット ＋ 原子合金 ＋ ネオジムインゴット → 極限合金）
+        // 1. 極限合金（真空アーク溶解炉：チタンインゴット ＋ アルミニウムインゴット ＋ 原子合金 → 極限合金）
         // 2000.0: T6合金溶解温度(K), 50L: 許容空気残量上限(mB), 300.0: 消費熱量(J), 160: 基本精錬時間(8秒)
+        val aluminumIngotTag = ItemTags.create(ResourceLocation("forge", "ingots/aluminum"))
         VacuumArcRecipeBuilder.vacuumArc(
             inputs = listOf(
                 itemCreator.from(OreResource.TITANIUM.ingotTag, 1),
-                itemCreator.from(MekanismTags.Items.ALLOYS_ATOMIC, 1),
-                itemCreator.from(OreResource.NEODYMIUM.ingotTag, 1)
+                itemCreator.from(aluminumIngotTag, 1),
+                itemCreator.from(MekanismTags.Items.ALLOYS_ATOMIC, 1)
             ),
             output = ItemStack(ModItems.EXTREME_ALLOY.get(), 1),
             minTemperature = 2000.0,
@@ -757,5 +762,206 @@ class ModRecipeProvider(
             .define('T', ModBlocks.AIR_DUCT.asItem())
             .unlockedBy("has_expanded_casing", has(ModBlocks.EXPANDED_CASING.asItem()))
             .save(consumer, ResourceLocation(ExpandedMekanism.MOD_ID, "crafting/precision_fabricator"))
+
+        // ADDED: 高温電解槽 x1（電解分離機＋鋼鉄製筐体＋断熱材＋強化合金＋エリート制御回路）
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModBlocks.HIGH_TEMP_ELECTROLYZER.asItem(), 1)
+            .pattern("ACA")
+            .pattern("IHI")
+            .pattern("SES")
+            .define('A', MekanismTags.Items.ALLOYS_REINFORCED)
+            .define('C', MekanismTags.Items.CIRCUITS_ELITE)
+            .define('I', ModItems.THERMAL_INSULATION.get())
+            .define('H', MekanismBlocks.STEEL_CASING.asItem())
+            .define('S', MekanismTags.Items.INGOTS_STEEL)
+            .define('E', MekanismBlocks.ELECTROLYTIC_SEPARATOR.asItem())
+            .unlockedBy("has_thermal_insulation", has(ModItems.THERMAL_INSULATION.get()))
+            .save(consumer, ResourceLocation(ExpandedMekanism.MOD_ID, "crafting/high_temp_electrolyzer"))
+    }
+
+    // ADDED: ボーキサイト〜バイヤー法〜高温電解槽（ホール・エルー法／塩化マグネシウム電解回収）〜アルミニウム加工レシピを生成
+    private fun buildHighTempElectrolysisAndAluminumRecipes(consumer: Consumer<FinishedRecipe>) {
+        val itemCreator = IngredientCreatorAccess.item()
+        val fluidCreator = IngredientCreatorAccess.fluid()
+        val gasCreator = IngredientCreatorAccess.gas()
+
+        val bauxiteOreTag = ItemTags.create(ResourceLocation("forge", "ores/bauxite"))
+        val bauxiteDustTag = ItemTags.create(ResourceLocation("forge", "dusts/bauxite"))
+        val aluminaTag = ItemTags.create(ResourceLocation("forge", "dusts/alumina"))
+        val cryoliteTag = ItemTags.create(ResourceLocation("forge", "dusts/cryolite"))
+        val aluminumIngotTag = ItemTags.create(ResourceLocation("forge", "ingots/aluminum"))
+        val aluminumNuggetTag = ItemTags.create(ResourceLocation("forge", "nuggets/aluminum"))
+        val aluminumDustTag = ItemTags.create(ResourceLocation("forge", "dusts/aluminum"))
+
+        val petroleumCoke = ModItems.PETROLEUM_COKE?.get()
+            ?: error("PETROLEUM_COKE item is not registered.")
+        val carbonAnode = itemCreator.createMulti(
+            itemCreator.from(ItemTags.COALS, 1),
+            itemCreator.from(petroleumCoke, 1)
+        )
+
+        // 0. ボーキサイト鉱石の粉砕・濃縮処理（鉱石 1 → ボーキサイトの粉 2）
+        ItemStackToItemStackRecipeBuilder.enriching(
+            itemCreator.from(bauxiteOreTag, 1),
+            ItemStack(ModItems.BAUXITE_DUST.get(), 2)
+        ).build(consumer, ResourceLocation(ExpandedMekanism.MOD_ID, "processing/bauxite/dust/from_ore_enriching"))
+
+        ItemStackToItemStackRecipeBuilder.crushing(
+            itemCreator.from(bauxiteOreTag, 1),
+            ItemStack(ModItems.BAUXITE_DUST.get(), 2)
+        ).build(consumer, ResourceLocation(ExpandedMekanism.MOD_ID, "processing/bauxite/dust/from_ore_crushing"))
+
+        // 1-a. バイヤー法 Step 1（アルカリ浸出：還元炉）
+        // ボーキサイトの粉 x2 ＋ 塩水 200mB ＋ 酸素 100mB → アルミン酸ナトリウム溶液 200mB ＋ 赤泥 x1
+        // 450.0: 約177℃(バイヤー法の加圧アルカリ浸出温度帯), 60.0: 消費熱量(J), 80: 所要tick数(4秒)
+        ReductionRecipeBuilder.reducing(
+            itemInput = itemCreator.from(bauxiteDustTag, 2),
+            gasInput = gasCreator.from(MekanismGases.OXYGEN.get(), 100L),
+            fluidInput = fluidCreator.from(MekanismTags.Fluids.BRINE, 200),
+            itemOutput = ItemStack(ModItems.RED_MUD.get(), 1),
+            fluidOutput = FluidStack(ModFluids.SODIUM_ALUMINATE_SOLUTION.stillFluid, 200),
+            minTemperature = 450.0,
+            heatConsumption = 60.0,
+            duration = 80
+        ).build(consumer, ResourceLocation(ExpandedMekanism.MOD_ID, "reduction/sodium_aluminate_solution"))
+
+        // 1-b. バイヤー法 Step 2（水酸化アルミニウム析出：還元炉）
+        // アルミン酸ナトリウム溶液 200mB ＋ 水素 50mB → 水酸化アルミニウム x2 ＋ 水 100mB
+        // 350.0: 約77℃(バイヤー法の析出温度帯), 30.0: 消費熱量(J), 80: 所要tick数(4秒)
+        ReductionRecipeBuilder.reducing(
+            gasInput = gasCreator.from(MekanismGases.HYDROGEN.get(), 50L),
+            fluidInput = fluidCreator.from(ModFluids.SODIUM_ALUMINATE_SOLUTION.stillFluid, 200),
+            itemOutput = ItemStack(ModItems.ALUMINUM_HYDROXIDE.get(), 2),
+            fluidOutput = FluidStack(Fluids.WATER, 100),
+            minTemperature = 350.0,
+            heatConsumption = 30.0,
+            duration = 80
+        ).build(consumer, ResourceLocation(ExpandedMekanism.MOD_ID, "reduction/aluminum_hydroxide"))
+
+        // 1-c. バイヤー法 Step 3（焙焼：かまど・溶鉱炉・通電精錬機で水酸化アルミニウム → アルミナ）
+        addSmeltingAndBlasting(
+            consumer = consumer,
+            input = Ingredient.of(ModItems.ALUMINUM_HYDROXIDE.get()),
+            output = ModItems.ALUMINA.get(),
+            experience = 0.35f,
+            unlockName = "has_aluminum_hydroxide",
+            unlockItem = ModItems.ALUMINUM_HYDROXIDE.get(),
+            recipeSuffix = "alumina_from_hydroxide"
+        )
+
+        // 1-d. 副産物「赤泥」の再資源化（酸化鉄抽出・粘土回収）
+        ItemStackToItemStackRecipeBuilder.crushing(
+            itemCreator.from(ModItems.RED_MUD.get(), 2),
+            ItemStack(Items.IRON_NUGGET, 4)
+        ).build(consumer, ResourceLocation(ExpandedMekanism.MOD_ID, "processing/red_mud/iron_nugget"))
+
+        ItemStackToItemStackRecipeBuilder.enriching(
+            itemCreator.from(ModItems.RED_MUD.get(), 1),
+            ItemStack(Items.CLAY_BALL, 2)
+        ).build(consumer, ResourceLocation(ExpandedMekanism.MOD_ID, "processing/red_mud/clay_ball"))
+
+        // 2. 氷晶石生成（PRC: 雪ブロック x1 ＋ 塩水 200mB ＋ 塩化水素 100mB → 氷晶石 x2）
+        // 100: 処理tick数(5秒), 400.0: 追加電力(J)
+        PressurizedReactionRecipeBuilder.reaction(
+            itemCreator.from(Items.SNOW_BLOCK, 1),
+            fluidCreator.from(MekanismTags.Fluids.BRINE, 200),
+            gasCreator.from(MekanismGases.HYDROGEN_CHLORIDE.get(), 100L),
+            100,
+            ItemStack(ModItems.CRYOLITE.get(), 2)
+        ).energyRequired(FloatingLong.createConst(400.0))
+            .build(consumer, ResourceLocation(ExpandedMekanism.MOD_ID, "reaction/cryolite"))
+
+        // 3. ホール・エルー法（高温電解槽: アルミナ x2 ＋ 炭素陽極 x1 ＋ [触媒]氷晶石 x1(消費率5%) → 溶融アルミニウム 200mB ＋ 一酸化炭素 200mB）
+        // 1250.0: ホール・エルー法電解温度(約977℃ = 1,250K), 200.0: 消費熱量(J), 120: 基本所要時間(6秒), 1.5: 高電力倍率(2,400 J/t)
+        HighTempElectrolysisRecipeBuilder.electrolyzing(
+            itemInputs = listOf(
+                itemCreator.from(aluminaTag, 2),
+                carbonAnode
+            ),
+            catalystInput = itemCreator.from(cryoliteTag, 1),
+            catalystConsumeChance = 0.05,
+            fluidOutput = FluidStack(ModFluids.MOLTEN_ALUMINUM.stillFluid, 200),
+            gasOutput = ModGases.CARBON_MONOXIDE.getStack(200L),
+            minTemperature = 1250.0,
+            heatConsumption = 200.0,
+            duration = 120,
+            energyMultiplier = FloatingLong.createConst(1.5)
+        ).build(consumer, ResourceLocation(ExpandedMekanism.MOD_ID, "high_temp_electrolysis/hall_heroult_aluminum"))
+
+        // 4. 塩化マグネシウムの電解回収（高温電解槽: 溶融塩化マグネシウム 200mB → マグネシウムの粉 x2 ＋ 塩素 200mB）
+        // 1000.0: 溶融塩化マグネシウム電解温度(K), 120.0: 消費熱量(J), 100: 基本所要時間(5秒)
+        val magnesiumDust = ModItems.DUSTS.getValue(OreResource.MAGNESIUM).get()
+        HighTempElectrolysisRecipeBuilder.electrolyzing(
+            fluidInput = fluidCreator.from(ModFluids.MOLTEN_MAGNESIUM_CHLORIDE.stillFluid, 200),
+            itemOutput = ItemStack(magnesiumDust, 2),
+            gasOutput = MekanismGases.CHLORINE.getStack(200L),
+            minTemperature = 1000.0,
+            heatConsumption = 120.0,
+            duration = 100,
+            energyMultiplier = FloatingLong.ONE
+        ).build(consumer, ResourceLocation(ExpandedMekanism.MOD_ID, "high_temp_electrolysis/magnesium_chloride_recovery"))
+
+        // 5. 溶融アルミニウムの急冷凝固（PRC: 雪玉 x1 ＋ 溶融アルミニウム 100mB ＋ 酸素 20mB → アルミニウムインゴット x1）
+        // 40: 冷却所要時間(2秒), 200.0: 追加電力(J)
+        PressurizedReactionRecipeBuilder.reaction(
+            itemCreator.from(Items.SNOWBALL, 1),
+            fluidCreator.from(ModFluids.MOLTEN_ALUMINUM.stillFluid, 100),
+            gasCreator.from(MekanismGases.OXYGEN.get(), 20L),
+            40,
+            ItemStack(ModItems.ALUMINUM_INGOT.get(), 1)
+        ).energyRequired(FloatingLong.createConst(200.0))
+            .build(consumer, ResourceLocation(ExpandedMekanism.MOD_ID, "reaction/aluminum_ingot_casting"))
+
+        // 6. 溶融アルミニウムバケツの手動水冷クラフト（1000mB = インゴット10個、バケツ2個はクラフト残余で自動返却）
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModItems.ALUMINUM_INGOT.get(), 10)
+            .requires(ModFluids.MOLTEN_ALUMINUM.bucket)
+            .requires(Items.WATER_BUCKET)
+            .unlockedBy("has_molten_aluminum_bucket", has(ModFluids.MOLTEN_ALUMINUM.bucket))
+            .save(consumer, ResourceLocation(ExpandedMekanism.MOD_ID, "crafting/aluminum_ingot_from_bucket"))
+
+        // 7. アルミニウムインゴット・ナゲット・粉の溶融・粉砕・精錬・圧縮展開変換
+        // 933.0: アルミニウムの融点(約660℃ = 933K)
+        MeltingRecipeBuilder.melting(
+            input = itemCreator.from(aluminumIngotTag, 1),
+            output = FluidStack(ModFluids.MOLTEN_ALUMINUM.stillFluid, 100),
+            minTemperature = 933.0,
+            heatConsumption = 80.0,
+            duration = 40
+        ).build(consumer, ResourceLocation(ExpandedMekanism.MOD_ID, "melting/molten_aluminum_from_ingot"))
+
+        MeltingRecipeBuilder.melting(
+            input = itemCreator.from(aluminumDustTag, 1),
+            output = FluidStack(ModFluids.MOLTEN_ALUMINUM.stillFluid, 100),
+            minTemperature = 933.0,
+            heatConsumption = 70.0,
+            duration = 30
+        ).build(consumer, ResourceLocation(ExpandedMekanism.MOD_ID, "melting/molten_aluminum_from_dust"))
+
+        ItemStackToItemStackRecipeBuilder.crushing(
+            itemCreator.from(aluminumIngotTag, 1),
+            ItemStack(ModItems.ALUMINUM_DUST.get(), 1)
+        ).build(consumer, ResourceLocation(ExpandedMekanism.MOD_ID, "processing/aluminum/dust/from_ingot"))
+
+        addSmeltingAndBlasting(
+            consumer = consumer,
+            input = Ingredient.of(aluminumDustTag),
+            output = ModItems.ALUMINUM_INGOT.get(),
+            experience = 0.35f,
+            unlockName = "has_aluminum_dust",
+            unlockItem = ModItems.ALUMINUM_DUST.get(),
+            recipeSuffix = "aluminum_ingot_from_dust"
+        )
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModItems.ALUMINUM_INGOT.get())
+            .pattern("###")
+            .pattern("###")
+            .pattern("###")
+            .define('#', aluminumNuggetTag)
+            .unlockedBy("has_aluminum_nugget", has(ModItems.ALUMINUM_NUGGET.get()))
+            .save(consumer, ResourceLocation(ExpandedMekanism.MOD_ID, "crafting/aluminum_ingot_from_nuggets"))
+
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModItems.ALUMINUM_NUGGET.get(), 9)
+            .requires(aluminumIngotTag)
+            .unlockedBy("has_aluminum_ingot", has(ModItems.ALUMINUM_INGOT.get()))
+            .save(consumer, ResourceLocation(ExpandedMekanism.MOD_ID, "crafting/aluminum_nugget_from_ingot"))
     }
 }

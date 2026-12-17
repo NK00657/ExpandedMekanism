@@ -17,6 +17,9 @@ enum class ExpandedLang(
     JEI_HEAT_CONSUMPTION("jei", "heat_consumption"),
     JEI_DURATION("jei", "duration"),
     JEI_ENERGY_USAGE("jei", "energy_usage"),
+    // ADDED: 高温電解槽JEIカテゴリの触媒消費率表示用翻訳キー
+    JEI_CATALYST_CHANCE("jei", "catalyst_chance"),
+    JEI_CATALYST_NO_CONSUME("jei", "catalyst_no_consume"),
     // ADDED: AirDuct・AirVent用のモード表示および通知メッセージ翻訳キー
     AIR_DUCT_MODE_NORMAL("mode", "air_duct.normal"),
     AIR_DUCT_MODE_PULL("mode", "air_duct.pull"),

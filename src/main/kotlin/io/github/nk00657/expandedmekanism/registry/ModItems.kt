@@ -83,6 +83,48 @@ object ModItems {
         Item(Item.Properties())
     }
 
+    // ADDED: ホール・エルー法およびアルミニウム精錬ライン向けアイテム4種を登録
+    @Translation(ja = "アルミナ", en = "Alumina")
+    val ALUMINA: RegistryObject<Item> = ITEMS.register("alumina") {
+        Item(Item.Properties())
+    }
+
+    @Translation(ja = "氷晶石", en = "Cryolite")
+    val CRYOLITE: RegistryObject<Item> = ITEMS.register("cryolite") {
+        Item(Item.Properties())
+    }
+
+    @Translation(ja = "アルミニウムインゴット", en = "Aluminum Ingot")
+    val ALUMINUM_INGOT: RegistryObject<Item> = ITEMS.register("aluminum_ingot") {
+        Item(Item.Properties())
+    }
+
+    @Translation(ja = "アルミニウムの粉", en = "Aluminum Dust")
+    val ALUMINUM_DUST: RegistryObject<Item> = ITEMS.register("aluminum_dust") {
+        Item(Item.Properties())
+    }
+
+    // ADDED: ボーキサイト精錬（バイヤー法）およびアルミニウム加工用アイテム4種を追加
+    @Translation(ja = "ボーキサイトの粉", en = "Bauxite Dust")
+    val BAUXITE_DUST: RegistryObject<Item> = ITEMS.register("bauxite_dust") {
+        Item(Item.Properties())
+    }
+
+    @Translation(ja = "赤泥", en = "Red Mud")
+    val RED_MUD: RegistryObject<Item> = ITEMS.register("red_mud") {
+        Item(Item.Properties())
+    }
+
+    @Translation(ja = "水酸化アルミニウム", en = "Aluminum Hydroxide")
+    val ALUMINUM_HYDROXIDE: RegistryObject<Item> = ITEMS.register("aluminum_hydroxide") {
+        Item(Item.Properties())
+    }
+
+    @Translation(ja = "アルミニウム塊", en = "Aluminum Nugget")
+    val ALUMINUM_NUGGET: RegistryObject<Item> = ITEMS.register("aluminum_nugget") {
+        Item(Item.Properties())
+    }
+
     // ADDED: 5種鉱石共通の8アイテム群をOreResource走査で一括登録（計40アイテム）
     val RAW_ORES: Map<OreResource, RegistryObject<Item>> = registerPerOre { "raw_${it.registryName}" }
     val INGOTS: Map<OreResource, RegistryObject<Item>> = registerPerOre { "${it.registryName}_ingot" }

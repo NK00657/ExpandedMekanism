@@ -203,6 +203,44 @@ object ModFluids {
         }
     )
 
+    // ADDED: ホール・エルー法（高温電解槽）で生成される溶融アルミニウム流体を登録
+    @Translation(ja = "溶融アルミニウム", en = "Molten Aluminum")
+    val MOLTEN_ALUMINUM = FLUIDS.register(
+        "molten_aluminum",
+        { properties ->
+            properties
+                // 2375: 溶融アルミニウムの実測密度約2.375g/cm3、1300: 溶融金属の標準粘度、933: アルミニウムの融点(約660℃=933K)
+                .density(2375)
+                .viscosity(1300)
+                .temperature(933)
+                .sound(SoundActions.BUCKET_FILL, SoundEvents.BUCKET_FILL_LAVA)
+                .sound(SoundActions.BUCKET_EMPTY, SoundEvents.BUCKET_EMPTY_LAVA)
+        },
+        { renderProperties ->
+            // 0xFFD8DEE8: 白熱した溶融アルミニウムの銀白色ティント（ARGB形式）
+            renderProperties.tint(0xFFD8DEE8.toInt())
+        }
+    )
+
+    // ADDED: バイヤー法（ボーキサイトからのアルミナ抽出工程）の中間流体「アルミン酸ナトリウム溶液」を登録
+    @Translation(ja = "アルミン酸ナトリウム溶液", en = "Sodium Aluminate Solution")
+    val SODIUM_ALUMINATE_SOLUTION = FLUIDS.register(
+        "sodium_aluminate_solution",
+        { properties ->
+            properties
+                // 1350: 濃厚アルミン酸ナトリウム水溶液の密度、1200: 粘性、350: 加温アルカリ溶液の温度(K)
+                .density(1350)
+                .viscosity(1200)
+                .temperature(350)
+                .sound(SoundActions.BUCKET_FILL, SoundEvents.BUCKET_FILL)
+                .sound(SoundActions.BUCKET_EMPTY, SoundEvents.BUCKET_EMPTY)
+        },
+        { renderProperties ->
+            // 0xFFD8D0C0: 淡い灰白色のアルカリ水溶液ティント（ARGB形式）
+            renderProperties.tint(0xFFD8D0C0.toInt())
+        }
+    )
+
     fun register(bus: IEventBus) {
         FLUIDS.register(bus)
     }
